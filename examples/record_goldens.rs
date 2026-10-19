@@ -36,7 +36,7 @@ use solana_sdk::pubkey::Pubkey;
 use flow_trades::api::swap::{handle_swap, SwapRequest};
 use flow_trades::api::{AppState, Metrics};
 use flow_trades::constants::{FLOW_ROUTER_PROGRAM_ID, SOL_NATIVE_MINT, USDC_MINT, USDT_MINT};
-use flow_trades::execution::router::{config_pda, RouterConfig};
+use flow_trades::execution::router::RouterConfig;
 use flow_trades::execution::AltCache;
 use flow_trades::pool::cache::PoolCache;
 use flow_trades::pool::registry::{PoolEntry, PoolRegistry};
@@ -291,14 +291,11 @@ fn app_state(rpc: &Arc<RpcClient>, pools: &[PoolEntry], router: Option<RouterCon
 
 /// The router config as `main.rs` reads it at startup.
 async fn read_router(rpc: &RpcClient, program_id: Pubkey, referral: Option<Pubkey>) -> RouterConfig {
-    let acct = rpc.get_account(&config_pda(&program_id)).await.expect("router config account");
-    assert!(acct.data.len() >= 76, "router config account too short");
-    RouterConfig {
-        program_id,
-        treasury_wallet: Pubkey::new_from_array(acct.data[42..74].try_into().unwrap()),
-        referral_wallet: referral,
-        fee_bps: u16::from_le_bytes(acct.data[40..42].try_into().unwrap()),
-    }
+    let onchain = RouterConfig::load(rpc, program_id).await.unwrap_or_else(|_| {
+        eprintln!("router config of {program_id} unreadable");
+        std::process::exit(2)
+    });
+    RouterConfig { referral_wallet: referral, ..onchain }
 }
 
 #[tokio::main]

@@ -18,6 +18,9 @@ const SWAP_DISC: u8 = 0;
 /// PDA seed for the config account (must match on-chain CONFIG_SEED).
 const CONFIG_SEED: &[u8] = b"config";
 
+/// Discriminator, admin, fee rate, treasury and referral split.
+const CONFIG_MIN_LEN: usize = 76;
+
 /// Configuration for the router wrapper.
 #[derive(Debug, Clone)]
 pub struct RouterConfig {
@@ -42,15 +45,34 @@ pub enum RouterLayout {
 
 impl RouterConfig {
     /// The config a router deployment's on-chain config account states: its
-    /// fee rate and treasury wallet. No referral wallet; set one on the result.
-    pub fn from_account_data(program_id: Pubkey, _data: &[u8]) -> TradeResult<RouterConfig> {
-        Ok(RouterConfig { program_id, treasury_wallet: Pubkey::default(), referral_wallet: None, fee_bps: 0 })
+    /// fee rate (`u16` at bytes 40..42) and treasury wallet (42..74), after the
+    /// 8-byte discriminator and the admin key. No referral wallet; set one on
+    /// the result. An account shorter than the 76 bytes the layout fills is
+    /// refused.
+    pub fn from_account_data(program_id: Pubkey, data: &[u8]) -> TradeResult<RouterConfig> {
+        if data.len() < CONFIG_MIN_LEN {
+            return Err(TradeError::Execution(format!(
+                "router config account is {} bytes, expected at least {CONFIG_MIN_LEN}",
+                data.len()
+            )));
+        }
+        Ok(RouterConfig {
+            program_id,
+            treasury_wallet: Pubkey::new_from_array(data[42..74].try_into().expect("32 bytes")),
+            referral_wallet: None,
+            fee_bps: u16::from_le_bytes(data[40..42].try_into().expect("2 bytes")),
+        })
     }
 
     /// Read `program_id`'s config account (the `config` PDA) and parse it with
-    /// [`RouterConfig::from_account_data`].
-    pub async fn load(_rpc: &solana_client::nonblocking::rpc_client::RpcClient, program_id: Pubkey) -> TradeResult<RouterConfig> {
-        Ok(RouterConfig { program_id, treasury_wallet: Pubkey::default(), referral_wallet: None, fee_bps: 0 })
+    /// [`RouterConfig::from_account_data`]. Fails when the account cannot be read.
+    pub async fn load(rpc: &solana_client::nonblocking::rpc_client::RpcClient, program_id: Pubkey) -> TradeResult<RouterConfig> {
+        let address = config_pda(&program_id);
+        let account = rpc
+            .get_account(&address)
+            .await
+            .map_err(|e| TradeError::Rpc(format!("router config {address}: {e}")))?;
+        Self::from_account_data(program_id, &account.data)
     }
 
     /// Any program id other than the legacy deployment speaks the new layout.
@@ -213,6 +235,22 @@ mod tests {
             referral_wallet: None,
             fee_bps: 50,
         }
+    }
+
+    // open-source/trades-solana/quote-and-swap-api.R45, R24
+    #[test]
+    fn config_account_gives_fee_rate_and_treasury() {
+        let program = Pubkey::new_unique();
+        let treasury = Pubkey::new_unique();
+        let mut data = vec![0u8; CONFIG_MIN_LEN];
+        data[..8].copy_from_slice(b"flowconf");
+        data[40..42].copy_from_slice(&123u16.to_le_bytes());
+        data[42..74].copy_from_slice(treasury.as_ref());
+        data[74..76].copy_from_slice(&7_000u16.to_le_bytes());
+        let cfg = RouterConfig::from_account_data(program, &data).unwrap();
+        assert_eq!((cfg.program_id, cfg.fee_bps, cfg.treasury_wallet, cfg.referral_wallet), (program, 123, treasury, None));
+        assert_eq!(cfg.layout(), RouterLayout::TransferChecked);
+        assert!(RouterConfig::from_account_data(program, &data[..CONFIG_MIN_LEN - 1]).is_err());
     }
 
     #[test]

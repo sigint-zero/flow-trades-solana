@@ -9,7 +9,8 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
   - [x] Specs `tests/golden_builds.rs` and `tests/router_config.rs`; 24 goldens recorded from
         today's `/swap` (18 direct venues, four 2-hop, two 3-hop) by `examples/record_goldens.rs`;
         stubs of `flow_trades::build` and `RouterConfig::{from_account_data, load}`.
-  - [ ] `RouterConfig::load` and its parser, used by `main.rs`.
+  - [x] `RouterConfig::load` and its parser `RouterConfig::from_account_data`, used by `main.rs`
+        and the recorder.
   - [ ] `RouteBuilder` holding the multi-hop builder, router wrap and compute sizing; `/swap`
         calls it and nothing else builds a swap.
 - [ ] core-crate: the server-free `flow-trades-core` crate under `crates/core`, standalone
