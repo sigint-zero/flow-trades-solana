@@ -705,7 +705,7 @@ pub fn estimate_compute_units(lb_pair: &Pubkey, input_mint: &Pubkey, amount: u64
 
 /// Cluster time from the block stream (fallback when no Clock was read).
 pub fn now_unix() -> i64 {
-    crate::stream::chain_unix_time() as i64
+    crate::clock::chain_unix_time() as i64
 }
 
 #[cfg(test)]

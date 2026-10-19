@@ -21,6 +21,8 @@ name = "flow-trades"
 path = "src/main.rs"
 
 [dependencies]
+flow-trades-core = { path = "crates/core", version = "0.0.0" }
+
 # Solana
 solana-sdk = "2.2"
 solana-client = "2.2"

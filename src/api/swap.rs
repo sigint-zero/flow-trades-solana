@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use solana_sdk::pubkey::Pubkey;
 
 use crate::build::{BuildParams, Route, Tip};
-use crate::error::TradeError;
+use crate::error::{ApiError, TradeError};
 use crate::quote::QuoteResponse;
 
 use super::AppState;
@@ -69,7 +69,7 @@ pub struct SwapResponse {
 pub async fn handle_swap(
     State(state): State<Arc<AppState>>,
     Json(req): Json<SwapRequest>,
-) -> Result<Json<SwapResponse>, TradeError> {
+) -> Result<Json<SwapResponse>, ApiError> {
     let wallet = Pubkey::from_str(&req.wallet)
         .map_err(|_| TradeError::Validation(format!("invalid wallet: {}", req.wallet)))?;
     let route = Route::from_quote(&req.quote)?;

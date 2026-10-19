@@ -724,12 +724,12 @@ pub async fn resolve_pamm_fee_accounts(rpc: &RpcClient, pool: &Pubkey) -> (Pubke
                 Err(_) => continue,
             };
             // Other traders' swaps: any transaction version can turn up, so the
-            // request declares the crate-wide maximum (see stream::tx_version).
-            let cfg = crate::stream::tx_version::transaction_config(UiTransactionEncoding::JsonParsed, commit);
+            // request declares the crate-wide maximum (see tx_version).
+            let cfg = crate::tx_version::transaction_config(UiTransactionEncoding::JsonParsed, commit);
             let tx = match rpc.get_transaction_with_config(&sig, cfg).await {
                 Ok(t) => t,
                 Err(e) => {
-                    if crate::stream::tx_version::is_version_refusal(&e) {
+                    if crate::tx_version::is_version_refusal(&e) {
                         tracing::warn!(pool = %pool, signature = %sig, error = %e,
                             "getTransaction refused the transaction version — raise MAX_SUPPORTED_TX_VERSION");
                     }
@@ -1112,7 +1112,7 @@ async fn parse_meteora(
 
 /// Cluster time (vault locked-profit unlocks run on it).
 fn unix_now() -> u64 {
-    crate::stream::chain_unix_time()
+    crate::clock::chain_unix_time()
 }
 
 /// Refresh a Meteora Standard pool's vault shares from vault a/b data and
@@ -2095,7 +2095,7 @@ pub fn parse_with_mirror(
     pool_address: &Pubkey,
     data: &[u8],
     owner: &Pubkey,
-    mirror: &crate::stream::account_mirror::AccountMirror,
+    mirror: &crate::pool::account_mirror::AccountMirror,
 ) -> TradeResult<PoolState> {
     match pool_type {
         // Sync types — no mirror needed

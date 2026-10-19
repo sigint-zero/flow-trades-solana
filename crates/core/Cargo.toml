@@ -1,4 +1,33 @@
 [package]
 name = "flow-trades-core"
 version = "0.0.0"
-edition.workspace = true
+edition = "2021"
+license = "MIT"
+description = "The flow-trades swap core: quoting, route search and unsigned router-wrapped swap builds across the Solana venues."
+repository = "https://github.com/sigint-zero/flow-trades-solana"
+
+[lib]
+name = "flow_trades_core"
+path = "src/lib.rs"
+
+[dependencies]
+solana-sdk = "2.2"
+solana-client = "2.2"
+solana-account-decoder = "2.2"
+solana-transaction-status-client-types = "2.2"
+spl-token = "6"
+spl-associated-token-account = "4"
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+bincode = "1"
+uint = { version = "0.9", default-features = false }
+dashmap = "6"
+tracing = "0.1"
+thiserror = "2"
+
+[dev-dependencies]
+sha2 = "0.10"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
