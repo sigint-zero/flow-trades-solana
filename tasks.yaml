@@ -1,0 +1,63 @@
+# The plan: what agents may build, and the checks that prove each piece is done.
+# Protected: agents never edit this file. Tasks are added on the harness branch by Aron.
+version: 1
+tasks:
+  - id: route-builder
+    title: One public route builder that /swap calls, proved byte-identical by golden builds
+    covers: [open-source/trades-solana/quote-and-swap-api.R43, open-source/trades-solana/quote-and-swap-api.R44, open-source/trades-solana/quote-and-swap-api.R45, open-source/trades-solana/quote-and-swap-api.R47]
+    files: ["src/**", "Cargo.toml", "Cargo.lock", "examples/**", "TODO.md", "MEMORY.md"]
+    checks:
+      - spec: tests/golden_builds.rs
+      - spec: tests/router_config.rs
+      - cmd: cargo test --color never --lib
+      - cmd: cargo build --color never --all-targets
+    risky: true
+    notes: >-
+      Read codex/open-source/trades-solana/quote-and-swap-api/SPEC.md (R17-R35 are what /swap builds,
+      R42-R48 the core) and research/2026-10-19-swap-core-library.md. Today the multi-hop builder,
+      router wrap, hop floors, compute sizing and pool_type_from_label are private in src/api/swap.rs
+      and take &AppState. Move them behind one public builder (for example flow_trades::build::RouteBuilder
+      with build(&Route, &BuildParams) -> UnsignedSwap) that takes what it reads as explicit inputs
+      (an Arc<RpcClient>, the pool cache, the router config, lookup tables, a blockhash, the known
+      fee-account set), with a typed Route (hops carrying PoolType, not a label to parse back).
+      handle_swap must call the builder and nothing else may build a swap. Add RouterConfig::load(rpc,
+      program_id) and a pure parser from the config account's bytes, and make main.rs use it. GOLDENS
+      (R47): in the tests commit, record fixtures with the CURRENT, pre-refactor code: wrap a real
+      HttpSender in a recording solana_rpc_client RpcSender, build AppState-equivalent inputs, quote
+      and build through today's path (an #[ignore]d recorder is fine, run once against
+      https://api.mainnet-beta.solana.com) for a fixed wallet holding SOL and USDC, one direct route per
+      quotable venue you can find live and at least two 2-hop and one 3-hop route, with a fixed
+      blockhash, priority fee, compute limit and no simulation; store every RPC response, the route and
+      the unsigned transaction bytes under tests/fixtures/golden/. tests/golden_builds.rs replays them
+      offline through a replaying RpcSender and the NEW public builder, and asserts byte equality; its
+      first commit stubs the builder to return empty bytes, so it is red on its assertions. The refactor
+      must not change a single byte. tests/router_config.rs parses a recorded config account (the
+      first-generation FLoWxx one and a TransferChecked-layout one) and checks fee_bps, treasury and
+      layout. Keep the existing tests/*.rs untouched: they are protected.
+
+  - id: core-crate
+    title: The server-free flow-trades-core crate the server is built on, released as 0.5.0
+    covers: [open-source/trades-solana/quote-and-swap-api.R42, open-source/trades-solana/quote-and-swap-api.R46, open-source/trades-solana/quote-and-swap-api.R48]
+    files: ["crates/core/**", "src/**", "Cargo.toml", "Cargo.lock", "CHANGELOG.md", "README.md", "benches/**", "examples/**", "TODO.md", "MEMORY.md"]
+    checks:
+      - spec: crates/core/tests/standalone.rs
+      - spec: tests/golden_builds.rs
+      - spec: tests/router_config.rs
+      - cmd: cargo test --color never --workspace --lib
+      - cmd: cargo build --color never --workspace --all-targets
+    risky: true
+    notes: >-
+      codex/open-source/trades-solana/quote-and-swap-api/SPEC.md R42, R46, R48 and the research file.
+      Turn the root Cargo.toml into a workspace whose root package stays the server (the protected
+      tests/*.rs must keep their paths and compile unchanged; re-export what moves so their imports
+      still resolve) and add crates/core, package flow-trades-core, holding pool, quote, execution,
+      the route builder, the router config reader and the chain clock and caches the quoter needs. The
+      core's error type must not implement axum's IntoResponse (move that to the server). The core's
+      Cargo.toml inherits nothing from the workspace (no `workspace = true`), so a copy of
+      crates/core builds on its own. crates/core/tests/standalone.rs checks that: copy crates/core to a
+      temp dir and `cargo build` it there (keep CARGO_TARGET_DIR from the environment); `cargo tree
+      -p flow-trades-core -e normal` names none of axum, tower-http, rusqlite, prometheus,
+      yellowstone-grpc-client, tonic, clap; the core's sources hold no Keypair, signing or
+      submission (R48); its version is 0.5.0 and CHANGELOG.md has a 0.5.0 entry (R46). The golden
+      builds must stay byte-identical. Its first commit can be a stub crates/core whose manifest
+      still says version 0.0.0 with workspace inheritance, so standalone.rs is red on assertions.

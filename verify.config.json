@@ -1,0 +1,40 @@
+{
+  "approvers": [
+    "AronTurner"
+  ],
+  "base": "harness",
+  "checkTimeoutMinutes": 30,
+  "deadlineMinutes": 45,
+  "maxFailedStops": 5,
+  "method": {
+    "citeRules": true,
+    "codex": "codex",
+    "conventionalCommits": true,
+    "engram": true,
+    "read": [
+      "TODO.md",
+      "MEMORY.md"
+    ],
+    "record": [
+      "TODO.md"
+    ],
+    "review": "every"
+  },
+  "protected": [
+    "CLAUDE.md",
+    "codex/**"
+  ],
+  "redSetup": null,
+  "runners": [
+    {
+      "match": "tests/*.rs",
+      "passed": "^test result: \\w+\\. (\\d+) passed",
+      "run": "cargo test --color never --test {stem}"
+    },
+    {
+      "match": "crates/*/tests/*.rs",
+      "passed": "^test result: \\w+\\. (\\d+) passed",
+      "run": "cd \"$(dirname \"$(dirname {file})\")\" && cargo test --color never --test {stem}"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+# verify: the wall.
+#
+# It runs on pull_request_target, so this file comes from the base branch. avh is installed at
+# the commit pinned below, and the config and the plan are checked out from the base too: a pull
+# request cannot change what judges it. The pull request's code is checked out last and runs
+# only inside the verify step, after avh has read the approvals. Never add a step that runs the
+# pull request's code before verify (npm ci, uv sync, cargo build, make): such code could rewrite
+# the environment or PATH for the steps after it. Install dependencies with "ciSetup" in
+# verify.config.json instead, which avh runs itself.
+#
+# The pull request's code runs with no tokens in its environment, no stored credentials and no
+# secrets. Pull requests from forks are refused.
+#
+# Make it binding: protect main, require the "verify" check, require pull requests, no force
+# pushes. After you approve a change verify can't vouch for, re-run this job.
+name: verify
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # The harness, pinned. Change it here, on main, to upgrade.
+  AVH_GIT: https://github.com/trueoriginlabs/arons-development-agentic-harness
+  AVH_REV: 947fa23
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Refuse forks
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "Pull requests from forks are not verified." >&2
+          exit 1
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache avh
+        id: avh-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/avh
+          key: avh-${{ env.AVH_REV }}
+
+      - name: Install avh at the pinned commit
+        if: steps.avh-cache.outputs.cache-hit != 'true'
+        run: cargo install --locked --git "$AVH_GIT" --rev "$AVH_REV" --root "$RUNNER_TEMP/avh" avh
+
+      - name: Check out the base (config, plan)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      # Toolchains only: actions that install tools without running the pull request's code.
+      # - uses: foundry-rs/foundry-toolchain@v1
+      # - uses: astral-sh/setup-uv@v6
+      # - uses: actions/setup-node@v4
+      #   with: { node-version: 22 }
+
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: verify
+        working-directory: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR: ${{ github.event.pull_request.number }}
+        run: >-
+          "$RUNNER_TEMP/avh/bin/avh" ci
+          --root .
+          --config ../base/verify.config.json
+          --base "$BASE_SHA"
+          --branch "$BRANCH"
+          --repo "$GITHUB_REPOSITORY"
+          --pr "$PR"
