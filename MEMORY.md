@@ -8,3 +8,29 @@ Durable findings: what was decided and why, what was measured, what was ruled ou
   unchanged.
 - Golden builds replay recorded RPC responses through a custom `RpcSender`, so they run offline
   and prove a refactor leaves `/swap`'s bytes unchanged.
+- Goldens are order-dependent by design: venue caches are process-wide (`clmm::TICKS`,
+  `dlmm::BINS`, mint facts, fee tables, and the pump.fun AMM recipient round-robin in
+  `pumpfun_amm::pick`), so `tests/golden_builds.rs` replays every route in one test, in the
+  recorded order, after the same startup reads. `record_goldens --write` exits on the first case
+  that fails, so a written set never has a gap the round-robin counter skipped.
+- Each golden replays the quote before the build: the quote is what loads tick and bin arrays and
+  mint facts the build then reads. The quote's own result is not compared (it runs on the wall
+  clock); only the build's bytes are.
+- The recorder and the replay both re-stamp the route's pools in the cache after quoting, so the
+  build never takes the 3 s re-read (R21), which would depend on how long a cold quote took.
+- DBC and DAMM v2 quote against `stream::LATEST_SLOT`; with no ingest lane it is 0 and every
+  slot-activated DBC pool is unquotable. The recorder notes `getSlot` at startup and the manifest
+  carries that slot for the replay.
+- Pumpup's AMM has no golden: every pool found on chain had empty vaults. The other 18 quotable
+  venues have a direct golden; `record_goldens --discover <program>` and `--describe` find
+  fresh pools when a recorded one goes quiet.
+- Moving the builder kept every byte, but three things now happen earlier in `/swap`: the tip
+  address and the quote's top-level mints are parsed before any RPC read, and the blockhash cache
+  is read before the instructions are built, not after. Only error precedence and the blockhash's
+  age (by the build time) can differ.
+- The quote's top-level `amount_in`, later hops' `amount_in` and the last hop's `amount_out` were
+  never strictly parsed by `/swap`; `Route::from_quote` keeps that (0 when unparseable) so the
+  refactor changes nothing. Refusing them belongs to R20's enforcement, not this move.
+- `config::tests::test_rpc_url_defaults_empty` read `RPC_URL` from the environment through clap;
+  it now checks the argument's compiled default, so `cargo test --lib` passes with an endpoint
+  exported.

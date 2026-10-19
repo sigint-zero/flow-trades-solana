@@ -35,6 +35,7 @@ use solana_sdk::pubkey::Pubkey;
 
 use flow_trades::api::swap::{handle_swap, SwapRequest};
 use flow_trades::api::{AppState, Metrics};
+use flow_trades::build::RouteBuilder;
 use flow_trades::constants::{FLOW_ROUTER_PROGRAM_ID, SOL_NATIVE_MINT, USDC_MINT, USDT_MINT};
 use flow_trades::execution::router::RouterConfig;
 use flow_trades::execution::AltCache;
@@ -270,6 +271,8 @@ fn app_state(rpc: &Arc<RpcClient>, pools: &[PoolEntry], router: Option<RouterCon
     let registry = Arc::new(PoolRegistry::from_entries(pools.to_vec()));
     let mirror = Arc::new(AccountMirror::new());
     let quoter = Arc::new(Quoter::with_mirror(Arc::clone(&registry), Arc::clone(&cache), Arc::clone(rpc), Arc::clone(&mirror)));
+    let alt_cache = Arc::new(AltCache::new());
+    let builder = RouteBuilder::new(Arc::clone(rpc), Arc::clone(&cache), Arc::clone(&registry), router).with_lookup_tables(Arc::clone(&alt_cache));
     Arc::new(AppState {
         quoter,
         rpc: Arc::clone(rpc),
@@ -277,13 +280,11 @@ fn app_state(rpc: &Arc<RpcClient>, pools: &[PoolEntry], router: Option<RouterCon
         registry,
         blockhash_cache: blockhash,
         stream_stats: Arc::new(StreamStats::new()),
-        alt_cache: Arc::new(AltCache::new()),
-        router_config: router,
+        alt_cache,
+        builder,
         pool_db: Arc::new(PoolDb::open(":memory:").unwrap()),
         metrics: Arc::new(Metrics::new()),
-        known_fee_atas: dashmap::DashSet::new(),
         account_mirror: mirror,
-        mint_program_cache: Arc::new(dashmap::DashMap::new()),
         swap_broadcast: None,
         price_oracle: None,
     })
