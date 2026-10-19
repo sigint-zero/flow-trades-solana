@@ -21,7 +21,8 @@ Durable findings: what was decided and why, what was measured, what was ruled ou
 - DBC and DAMM v2 quote against `stream::LATEST_SLOT`; with no ingest lane it is 0 and every
   slot-activated DBC pool is unquotable. The recorder notes `getSlot` at startup and the manifest
   carries that slot for the replay.
-- Pumpup's AMM has no golden: every pool found on chain had empty vaults. The other 18 quotable
+- Pumpup's AMM has no golden: every pool found on chain had empty vaults (the last thousand
+  program transactions were all over three weeks old). The other 18 quotable
   venues have a direct golden; `record_goldens --discover <program>` and `--describe` find
   fresh pools when a recorded one goes quiet.
 - Moving the builder kept every byte, but three things now happen earlier in `/swap`: the tip
@@ -34,3 +35,13 @@ Durable findings: what was decided and why, what was measured, what was ruled ou
 - `config::tests::test_rpc_url_defaults_empty` read `RPC_URL` from the environment through clap;
   it now checks the argument's compiled default, so `cargo test --lib` passes with an endpoint
   exported.
+- Five goldens leave the priority fee and compute limit to the builder (one, two and three hops)
+  and two pin `tx_version` 0 and 1, so default sizing and the version choice are byte-pinned. They
+  pin the hop-count default only while the CLMM / DLMM walk estimate stays below it: the walk
+  runs on the cluster clock, so a route sized by its walk would not replay deterministically.
+- Recorded pools go stale fast: memecoin DAMM v2 pools drain and DBC curves migrate within hours.
+  Prefer deep pools (DAMM v2 by liquidity, DBC far from its migration threshold) when
+  re-recording.
+- The shared `CARGO_TARGET_DIR` can serve a stale build: after verify's red-first builds the stub
+  commit in a temporary worktree, `cargo test --test golden_builds` in the checkout ran the stub
+  library (0-byte builds, 3 of 3 failing) until `touch src/lib.rs` forced a rebuild.
