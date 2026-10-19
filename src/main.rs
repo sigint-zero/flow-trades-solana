@@ -441,6 +441,10 @@ async fn main() {
     // Create Prometheus metrics
     let metrics = Arc::new(api::Metrics::new());
 
+    // Every /swap is built here, from what the server holds.
+    let builder = flow_trades::build::RouteBuilder::new(Arc::clone(&rpc), Arc::clone(&cache), Arc::clone(&registry), router_config)
+        .with_lookup_tables(Arc::clone(&alt_cache));
+
     // Create app state
     let state = Arc::new(AppState {
         quoter,
@@ -450,12 +454,10 @@ async fn main() {
         blockhash_cache,
         stream_stats,
         alt_cache,
-        router_config,
+        builder,
         pool_db,
         metrics,
-        known_fee_atas: dashmap::DashSet::new(),
         account_mirror,
-        mint_program_cache: Arc::new(dashmap::DashMap::new()),
         swap_broadcast,
         price_oracle,
     });

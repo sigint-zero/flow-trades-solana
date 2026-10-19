@@ -19,7 +19,7 @@ pub async fn handle_health(
     let last_stream_update_ms = last_stream_update
         .map(|t| t.elapsed().as_millis() as u64);
 
-    let router_info = state.router_config.as_ref().map(|r| json!({
+    let router_info = state.builder.router().map(|r| json!({
         "programId": r.program_id.to_string(),
         "configPda": crate::execution::router::config_pda(&r.program_id).to_string(),
         "referralAccount": r.referral_wallet.map(|a| a.to_string()),

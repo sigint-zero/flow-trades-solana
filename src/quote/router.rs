@@ -93,6 +93,17 @@ pub fn clmm_swap_compute_units(pool_type: PoolType, steps: u32) -> u32 {
     150_000u32.saturating_add(per_step * steps.saturating_sub(1))
 }
 
+/// Compute units the swap of `amount` on the registry's CLMM pool `address`
+/// will need, from its walk over the ticks in memory. `None` when the pool is
+/// not in the registry or cache, or cannot be walked.
+pub fn clmm_compute_units(registry: &PoolRegistry, cache: &PoolCache, address: &Pubkey, input_mint: &Pubkey, amount: u64) -> Option<u32> {
+    let pool_type = registry.get(address)?.pool_type;
+    cache
+        .with_state(address, |state, _| Quoter::clmm_walk(cache.ttl(), state, pool_type, address, input_mint, amount).ok())
+        .flatten()
+        .map(|(walk, _, _)| clmm_swap_compute_units(pool_type, walk.steps))
+}
+
 /// A single CLMM hop longer than this cannot share one transaction's 1.4M
 /// compute units with the router and account setup; it is not quoted.
 const CLMM_MAX_SWAP_CU: u32 = 1_200_000;
@@ -583,7 +594,8 @@ impl Quoter {
     /// Exact tick walk of a CLMM pool for an exact-input swap, over the tick
     /// arrays in memory and no further than the swap instruction can carry.
     /// `NotLoaded`: the ticks are not in memory (the cold path loads them).
-    fn clmm_walk(&self, state: &PoolState, pool_type: PoolType, address: &Pubkey, input_mint: &Pubkey, amount: u64) -> Result<(clmm::WalkResult, u32, crate::quote::math::ClmmParams), ClmmWalkError> {
+    /// Tick arrays older than `ticks_ttl` count as not loaded.
+    fn clmm_walk(ticks_ttl: std::time::Duration, state: &PoolState, pool_type: PoolType, address: &Pubkey, input_mint: &Pubkey, amount: u64) -> Result<(clmm::WalkResult, u32, crate::quote::math::ClmmParams), ClmmWalkError> {
         let params = match extract_clmm_params(state, input_mint) {
             Some(p) if p.sqrt_price_x64 > 0 => p,
             _ => return Err(ClmmWalkError::Unquotable),
@@ -594,7 +606,7 @@ impl Quoter {
         // liquidity, so it is never used.
         let (layout, _, _, tick_current, tick_spacing) = crate::pool::ticks::tick_source(state).ok_or(ClmmWalkError::Unquotable)?;
         let ticks = match clmm::TICKS.get(address) {
-            Some(t) if t.fetched_at.elapsed() <= self.cache.ttl() => Arc::clone(&t),
+            Some(t) if t.fetched_at.elapsed() <= ticks_ttl => Arc::clone(&t),
             _ => return Err(ClmmWalkError::NotLoaded),
         };
         // Byreal dynamic-fee pools: a per-swap rate from vaults + oracle prices
@@ -623,11 +635,7 @@ impl Quoter {
     /// Compute units the swap of `amount` on CLMM pool `address` will need,
     /// from its walk over the ticks in memory. `None` when it cannot be walked.
     pub fn clmm_compute_units(&self, address: &Pubkey, input_mint: &Pubkey, amount: u64) -> Option<u32> {
-        let pool_type = self.registry.get(address)?.pool_type;
-        self.cache
-            .with_state(address, |state, _| self.clmm_walk(state, pool_type, address, input_mint, amount).ok())
-            .flatten()
-            .map(|(walk, _, _)| clmm_swap_compute_units(pool_type, walk.steps))
+        clmm_compute_units(&self.registry, &self.cache, address, input_mint, amount)
     }
 
     /// Pure pricing of a pool state. CLMM venues use their inline sqrt-price /
@@ -635,7 +643,7 @@ impl Quoter {
     /// every block) and fall back to the reserves inline in the state.
     fn quote_state(&self, state: &PoolState, entry: &PoolEntry, input_mint: &Pubkey, amount: u64) -> Eval {
         if is_clmm(entry.pool_type) {
-            let (walk, fee_ppm, params) = match self.clmm_walk(state, entry.pool_type, &entry.address, input_mint, amount) {
+            let (walk, fee_ppm, params) = match Self::clmm_walk(self.cache.ttl(), state, entry.pool_type, &entry.address, input_mint, amount) {
                 Ok(w) => w,
                 Err(ClmmWalkError::NotLoaded) => return Eval::Cold,
                 Err(ClmmWalkError::Unquotable) => return Eval::Quoted(None),

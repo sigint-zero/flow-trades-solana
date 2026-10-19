@@ -18,7 +18,7 @@ use crate::pool::registry::PoolRegistry;
 use crate::quote::Quoter;
 use crate::storage::sqlite::PoolDb;
 use crate::stream::blockhash::BlockhashCache;
-use crate::execution::router::RouterConfig;
+use crate::build::RouteBuilder;
 use crate::stream::StreamStats;
 
 pub use metrics::Metrics;
@@ -32,20 +32,14 @@ pub struct AppState {
     pub blockhash_cache: Arc<BlockhashCache>,
     pub stream_stats: Arc<StreamStats>,
     pub alt_cache: Arc<AltCache>,
-    /// Router config for on-chain fee collection.
-    pub router_config: Option<RouterConfig>,
+    /// Builds every swap `/swap` returns, wrapped in the router it holds.
+    pub builder: RouteBuilder,
     /// SQLite pool database for durable persistence.
     pub pool_db: Arc<PoolDb>,
     /// Prometheus metrics.
     pub metrics: Arc<Metrics>,
-    /// Known-existing fee ATAs (treasury + referral). Avoids redundant
-    /// create_associated_token_account_idempotent instructions after first swap.
-    pub known_fee_atas: dashmap::DashSet<solana_sdk::pubkey::Pubkey>,
     /// Account mirror — cached companion data + vault balances from Geyser.
     pub account_mirror: Arc<crate::stream::account_mirror::AccountMirror>,
-    /// Mint → token program cache. Mint owner is immutable — cache forever.
-    /// Eliminates 1-4 RPC getAccount calls per /swap.
-    pub mint_program_cache: Arc<dashmap::DashMap<solana_sdk::pubkey::Pubkey, solana_sdk::pubkey::Pubkey>>,
     /// Live swap broadcast hub. `None` if `--swap-stream-enabled false`.
     /// Subscribers connect via `GET /swap-stream` (WebSocket).
     pub swap_broadcast: Option<tokio::sync::broadcast::Sender<Arc<crate::stream::swap_stream::Swap>>>,
@@ -95,6 +89,8 @@ mod tests {
         let pool_db = Arc::new(PoolDb::open(":memory:").unwrap());
 
         let metrics = Arc::new(Metrics::new());
+        let builder = RouteBuilder::new(Arc::clone(&rpc), Arc::clone(&cache), Arc::clone(&registry), None)
+            .with_lookup_tables(Arc::clone(&alt_cache));
 
         Arc::new(AppState {
             quoter,
@@ -103,13 +99,11 @@ mod tests {
             registry,
             blockhash_cache,
             stream_stats,
+            builder,
             alt_cache,
-            router_config: None,
             pool_db,
             metrics,
-            known_fee_atas: dashmap::DashSet::new(),
             account_mirror: Arc::new(crate::stream::account_mirror::AccountMirror::new()),
-            mint_program_cache: Arc::new(dashmap::DashMap::new()),
             swap_broadcast: None,
             price_oracle: None,
         })
