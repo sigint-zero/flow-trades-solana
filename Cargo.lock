@@ -1618,6 +1618,7 @@ dependencies = [
  "clap",
  "criterion",
  "dashmap 6.1.0",
+ "flow-trades-core",
  "futures",
  "pprof",
  "prometheus",
@@ -1650,6 +1651,25 @@ dependencies = [
 [[package]]
 name = "flow-trades-core"
 version = "0.0.0"
+dependencies = [
+ "base64 0.22.1",
+ "bincode",
+ "dashmap 6.1.0",
+ "futures",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solana-account-decoder",
+ "solana-client",
+ "solana-sdk",
+ "solana-transaction-status-client-types",
+ "spl-associated-token-account",
+ "spl-token 6.0.0",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "uint",
+]
 
 [[package]]
 name = "fnv"

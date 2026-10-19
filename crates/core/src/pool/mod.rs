@@ -1,8 +1,10 @@
+pub mod account_mirror;
 pub mod bins;
 pub mod cache;
 pub mod discovery;
 pub mod fetcher;
 pub mod mints;
+pub mod observed_fees;
 pub mod registry;
 pub mod ticks;
 pub mod types;

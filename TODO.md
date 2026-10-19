@@ -25,6 +25,8 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
         its own, no server crate in its normal dependencies, no key, signing or submission in its
         sources, version 0.5.0 named in `CHANGELOG.md`. The root manifest is a workspace; the
         core is a stub at 0.0.0 inheriting its edition.
-  - [ ] Move pool, quote, execution, the route builder, the chain clock and the quoter's caches
-        into the core; the server re-exports them and keeps axum's error mapping.
+  - [x] Move pool, quote, execution, the route builder, the router config reader, the chain
+        clock (`clock`), the account mirror and observed fees (`pool`) and `tx_version` into the
+        core; the server re-exports them at their old paths and maps `TradeError` onto HTTP
+        through its own `ApiError`. Goldens byte-identical, 697 unit tests green.
   - [ ] Version 0.5.0 for the core and the server, `CHANGELOG.md`, README layout.
