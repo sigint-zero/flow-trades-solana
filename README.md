@@ -77,6 +77,36 @@ and block streams, or, without Geyser, by the block scanner: vault balances from
 `postTokenBalances` on every block, touched pools re-read in batches. Quotes never wait on RPC for a
 pool the server has seen; the first quote of an unseen pool costs one to three RPC round trips.
 
+### Layout
+
+The repository is a Cargo workspace of two crates:
+
+| Crate | Path | Holds |
+|-|-|-|
+| `flow-trades-core` | `crates/core` | The swap core, a library: pool decoders and state, quoting and route search, the venue executors, the router wrap and its config reader, v0 and v1 transaction builders, the route builder, and the chain clock. No HTTP server, database, metrics or Geyser dependency, no keys, no signing or submission. |
+| `flow-trades` | the repository root | The server, built on the core: the HTTP and WebSocket API, the Geyser and RPC ingest lanes, the swap stream, SQLite and snapshot persistence, metrics and configuration. |
+
+The core's manifest inherits nothing from the workspace, so `crates/core` builds wherever it is
+copied. Another Rust program quotes and builds the same swaps as `/swap` by linking it:
+
+```rust
+use flow_trades_core::build::{BuildParams, Route, RouteBuilder};
+use flow_trades_core::execution::router::RouterConfig;
+use flow_trades_core::quote::{QuoteRequest, Quoter};
+
+let router = RouterConfig::load(&rpc, router_program_id).await?;
+let quoter = Quoter::new(registry.clone(), cache.clone(), rpc.clone());
+let builder = RouteBuilder::new(rpc, cache, registry, Some(router));
+
+let quote = quoter.quote(&request).await?;
+let swap = builder.build(&Route::from_quote(&quote)?, &BuildParams::new(wallet)).await?;
+// swap.transaction is unsigned: the wallet signs and submits it.
+```
+
+Feed the slot and block time from your own ingest lane with `flow_trades_core::clock::note_slot`
+and `note_block_time`; the `build` module lists every process-wide input with its setter and
+default. Versions and what changed in them are in [CHANGELOG.md](CHANGELOG.md).
+
 ---
 
 ## Venues
@@ -386,7 +416,8 @@ Recommended Yellowstone Geyser settings:
 ## Testing
 
 ```bash
-cargo test --lib                       # 604 unit tests, no network
+cargo test --workspace --lib           # unit tests of the core and the server, no network
+cargo test --test golden_builds        # golden builds: recorded routes, byte-exact, no network
 RPC_URL=... cargo test --release       # live suites: simulate only, never submit
 ```
 

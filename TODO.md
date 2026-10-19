@@ -31,4 +31,4 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
         through its own `ApiError`. Goldens byte-identical, 697 unit tests green.
   - [x] Version 0.5.0 for the core and the server; `CHANGELOG.md` names the core and its public
         API, and that built bytes are unchanged.
-  - [ ] README layout.
+  - [x] README: the workspace layout, linking the core, and the test commands.
