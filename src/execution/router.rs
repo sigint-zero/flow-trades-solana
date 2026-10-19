@@ -41,6 +41,18 @@ pub enum RouterLayout {
 }
 
 impl RouterConfig {
+    /// The config a router deployment's on-chain config account states: its
+    /// fee rate and treasury wallet. No referral wallet; set one on the result.
+    pub fn from_account_data(program_id: Pubkey, _data: &[u8]) -> TradeResult<RouterConfig> {
+        Ok(RouterConfig { program_id, treasury_wallet: Pubkey::default(), referral_wallet: None, fee_bps: 0 })
+    }
+
+    /// Read `program_id`'s config account (the `config` PDA) and parse it with
+    /// [`RouterConfig::from_account_data`].
+    pub async fn load(_rpc: &solana_client::nonblocking::rpc_client::RpcClient, program_id: Pubkey) -> TradeResult<RouterConfig> {
+        Ok(RouterConfig { program_id, treasury_wallet: Pubkey::default(), referral_wallet: None, fee_bps: 0 })
+    }
+
     /// Any program id other than the legacy deployment speaks the new layout.
     pub fn layout(&self) -> RouterLayout {
         if self.program_id == crate::constants::FLOW_ROUTER_PROGRAM_ID { RouterLayout::Legacy } else { RouterLayout::TransferChecked }

@@ -1,0 +1,74 @@
+{
+  "configs": [
+    {
+      "program_id": "FLoWxxKoBrZtNj5NTPuy1tZcSU6Nnjtz7v5snrrUsNqm",
+      "config_address": "HKkiUSLkmE2CvpAa3E4fk7ATivuc1MNqmnzhNfnf7VVY",
+      "rpc": [
+        {
+          "method": "getAccountInfo",
+          "params": [
+            "HKkiUSLkmE2CvpAa3E4fk7ATivuc1MNqmnzhNfnf7VVY",
+            {
+              "commitment": "confirmed",
+              "dataSlice": null,
+              "encoding": "base64+zstd",
+              "minContextSlot": null
+            }
+          ],
+          "result": {
+            "context": {
+              "apiVersion": "4.3.0",
+              "slot": 458803563
+            },
+            "value": {
+              "data": [
+                "KLUv/QBYYQIAZmxvd2NvbmZbmoGB3O3TP4ZFjPMIO5yB/bEYiQFYFofWYFMz15b0fTIAHUnUc4HUISvwszMiqV7qfeI0y0znVdIuzzaxPpsNxHxYGw==",
+                "base64+zstd"
+              ],
+              "executable": false,
+              "lamports": 1419840,
+              "owner": "FLoWxxKoBrZtNj5NTPuy1tZcSU6Nnjtz7v5snrrUsNqm",
+              "rentEpoch": 18446744073709551615,
+              "space": 76
+            }
+          }
+        }
+      ]
+    },
+    {
+      "program_id": "FLorgvPfcfirXaKvuFTDgeqZoDAMXAymZcnfNDK4mmGj",
+      "config_address": "3AWgz2mFQhw3QFromhYd6guCJsNXzh1NVAi8wzKYYr9m",
+      "rpc": [
+        {
+          "method": "getAccountInfo",
+          "params": [
+            "3AWgz2mFQhw3QFromhYd6guCJsNXzh1NVAi8wzKYYr9m",
+            {
+              "commitment": "confirmed",
+              "dataSlice": null,
+              "encoding": "base64+zstd",
+              "minContextSlot": null
+            }
+          ],
+          "result": {
+            "context": {
+              "apiVersion": "4.3.0",
+              "slot": 458803565
+            },
+            "value": {
+              "data": [
+                "KLUv/QBYYQIAZmxvd2NvbmZbmoGB3O3TP4ZFjPMIO5yB/bEYiQFYFofWYFMz15b0fTIAUGWi7HqCOmEY4P0SrsCk1SX8rEVPk5IOPpP78IDVj5BYGw==",
+                "base64+zstd"
+              ],
+              "executable": false,
+              "lamports": 1419840,
+              "owner": "FLorgvPfcfirXaKvuFTDgeqZoDAMXAymZcnfNDK4mmGj",
+              "rentEpoch": 18446744073709551615,
+              "space": 76
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
