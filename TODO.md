@@ -11,6 +11,7 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
         stubs of `flow_trades::build` and `RouterConfig::{from_account_data, load}`.
   - [x] `RouterConfig::load` and its parser `RouterConfig::from_account_data`, used by `main.rs`
         and the recorder.
+  - [x] Typed routes: `Route::from_quote` resolves each hop's label once (`PoolType::from_label`).
   - [ ] `RouteBuilder` holding the multi-hop builder, router wrap and compute sizing; `/swap`
         calls it and nothing else builds a swap.
 - [ ] core-crate: the server-free `flow-trades-core` crate under `crates/core`, standalone

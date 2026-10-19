@@ -1020,30 +1020,7 @@ async fn get_token_program(state: &AppState, mint: &Pubkey) -> TradeResult<Pubke
 
 /// Map a human-readable label back to a PoolType.
 fn pool_type_from_label(label: &str) -> TradeResult<PoolType> {
-    match label {
-        "Raydium V4" => Ok(PoolType::RaydiumV4),
-        "Raydium CPMM" => Ok(PoolType::RaydiumCpmm),
-        "Raydium CLMM" => Ok(PoolType::RaydiumCl),
-        "Raydium LP" => Ok(PoolType::RaydiumLp),
-        "PumpFun" => Ok(PoolType::PumpFun),
-        "PumpFun AMM" => Ok(PoolType::PumpFunAmm),
-        "Meteora" => Ok(PoolType::Meteora),
-        "Meteora DLMM" => Ok(PoolType::MeteoraDlmm),
-        "Meteora DAMM" => Ok(PoolType::MeteoraDamm),
-        "Meteora DBC" => Ok(PoolType::MeteoraDbc),
-        "Orca" => Ok(PoolType::Orca),
-        "FluxBeam" => Ok(PoolType::FluxBeam),
-        "FlashTrade" => Ok(PoolType::FlashTrade),
-        "Byreal" => Ok(PoolType::Byreal),
-        "DefiTuna Fusion" => Ok(PoolType::DefiTunaFusion),
-        "DefiTuna Pools" => Ok(PoolType::DefiTunaPools),
-        "Saros" => Ok(PoolType::Saros),
-        "PancakeSwap" => Ok(PoolType::PancakeSwap),
-        "Dooar" => Ok(PoolType::Dooar),
-        "Pumpup" => Ok(PoolType::Pumpup),
-        "Pumpup Bonding" => Ok(PoolType::PumpupBonding),
-        _ => Err(TradeError::Validation(format!("unknown DEX label: {label}"))),
-    }
+    PoolType::from_label(label).ok_or_else(|| TradeError::Validation(format!("unknown DEX label: {label}")))
 }
 
 #[cfg(test)]
