@@ -1,0 +1,186 @@
+{
+  "fixtures": [
+    "01-direct-raydium-v4.json",
+    "02-direct-raydium-cpmm.json",
+    "03-direct-raydium-clmm.json",
+    "04-direct-raydium-launchlab.json",
+    "05-direct-pumpfun-bonding.json",
+    "06-direct-pumpfun-amm.json",
+    "07-direct-meteora.json",
+    "08-direct-meteora-dlmm.json",
+    "09-direct-meteora-damm.json",
+    "10-direct-orca.json",
+    "11-direct-fluxbeam.json",
+    "12-direct-byreal.json",
+    "13-direct-meteora-dbc.json",
+    "14-direct-defituna-fusion.json",
+    "15-direct-saros.json",
+    "16-direct-pancakeswap.json",
+    "17-direct-dooar.json",
+    "18-direct-pumpup-bonding.json",
+    "19-two-hop-orca-pumpfun-amm.json",
+    "20-two-hop-defituna-byreal.json",
+    "21-two-hop-saros-meteora-damm.json",
+    "22-two-hop-pancakeswap-pumpfun-bonding.json",
+    "23-three-hop-dlmm-orca-raydium-clmm.json",
+    "24-three-hop-v4-orca-raydium-clmm.json",
+    "25-default-budget-orca.json",
+    "26-default-budget-meteora-dlmm.json",
+    "27-default-budget-raydium-clmm.json",
+    "28-default-budget-two-hop-orca-pumpfun-amm.json",
+    "29-default-budget-three-hop-dlmm-orca-raydium-clmm.json",
+    "30-default-budget-walk-meteora-dlmm.json",
+    "31-default-budget-walk-two-hop-dlmm-saros.json",
+    "32-pinned-v0-raydium-cpmm.json",
+    "33-pinned-v1-meteora.json"
+  ],
+  "routers": [
+    "FLoWxxKoBrZtNj5NTPuy1tZcSU6Nnjtz7v5snrrUsNqm",
+    "FLorgvPfcfirXaKvuFTDgeqZoDAMXAymZcnfNDK4mmGj"
+  ],
+  "slot": 458820016,
+  "startup_rpc": [
+    {
+      "method": "getSlot",
+      "params": [
+        {
+          "commitment": "confirmed"
+        }
+      ],
+      "result": 458820016
+    },
+    {
+      "method": "getMultipleAccounts",
+      "params": [
+        [
+          "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+          "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw"
+        ],
+        {
+          "commitment": "confirmed",
+          "dataSlice": null,
+          "encoding": "base64+zstd",
+          "minContextSlot": null
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820017
+        },
+        "value": [
+          {
+            "data": [
+              "KLUv/QBYZQ0A5BOPNJK723tMm//Tu4yrNBzgUoRX8sOBfTJ4RBlj3NVf7Vi6JMmZ3awCqhkABQACAF0AHgBo88lhABQAXwDs00JWAVoYbcM8AlVg+u8gA1CohxwFBEuYnGXuCEbIduxnDUEURR/fETxgE1JWFjes4YTNGjL4r7dEHy0oij6+Iyh0WHE1KCPAJqSsLB4M9dYjMRxYwwmbNRmInZAUOhfUa8OLPhTq1DEDQxJsCCl6Rw+41lvxSw0gmTpmUAo0fxXiVAiATUhZWQWOrLwNuGTZRQCIUmp0AFhA+6IAKC6M0QAgSqnRATDvfboCQJRSowNQOSeMBGDe+3QFcIPQXQaAKKVGB5DNeS8IoHJOGAmwFyMBCsC89+kK0GHM0gvgBqG7DPCrdaQNAFFKjQ4Q9h52D5vzXhAwQMhHEUDlnDASFAVcqIFMJSB6+58BsJMkwwESgBDAkFAJRIAQIAQIQvB94RF+/wzJN5wzFY+MmzzSmEZnrCrRubtzp93o7xMXfG3+GC+tZhGRQgQCIZGIEFIQAIlEiiCCAKiIIFcbhJeu7hhBcTIxCY7dBE2WF1U=",
+              "base64+zstd"
+            ],
+            "executable": false,
+            "lamports": 33103977,
+            "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+            "rentEpoch": 18446744073709551615,
+            "space": 4097
+          },
+          {
+            "data": [
+              "KLUv/QBYqR0AlQicyqD8sNnTu4yrNBzgUoRX8sOBfTJ4RBlj3NVf7Vi6JMmZ3awCqhQAAAAAAAAABQAAAAAAAAAASsL40N1cvJfjKJwZfLUGKlTz2Va5zm5RFfllZ6pcs+ZgjMwd/OlhtDt3nBkVBabi079F1aTbRhitdsgtYXVFNWODcwAOoiyyZNNK/2SgS176v7t03c0EiZexmBVH19EQg4R0KS5nWpS0NuywqZiJQjKKg93GIzgClhJnxc1hF8uNGBoMhJ+pN6bzSt7TCB75VwCqywybs9kJpLkUdSek69eqj7Bg2CkbTE1HXa/3Yslr3A2s6zbAEurRLtOpSEFh4ATIfOuY+lzkf4A4Bv0seUXSlSSVmuwA3tl4FPOPeEb/g4OBi6j6KMPNO21ek/n6uPCXm8NyFazFskaHe6jDyQUAAAAAAAAAByFdmUB5NpThFgZs5Fm4GP35u6DHtBt4P6OhIMpBlTKii1/SarR5pqnMbL9rCyPrYYhaNx4BIKypE77vPROKeOiTFB+xjp8VdNgQ4XjhnjBgTjF1qi5KMt/IYAcn0QcJATWEU2JWCU+RKBkSfvpORGtDM3IXk9E4dvmq2/PcfQtfbnUBgiD5QmdwAyN7TWtFN1m0pcaQtZw12bsYegkMvSozmHqeuxNnmatZklsT5dyLMIHfAF20J8FHj6Rv+MNHoHTpVD8+N6LQRiJ63ctOnHdMRCWMQ+3ySqiq4fACFGZb2kw4zW23Q49ZtAi7nsO0yp6K0fHyRlPEmbV5bCDb+bMt3Z7qPzmzchFccYR8GEXPpTbGhQdOAw5E0CHePvnjXEy3gPCO4v7oS+xEald4Jdpo1Dn6il2jsMXP9Q9j9FRrAUOeZRDAPWX62THonQS+C7cNUZcfUcQV+zRMB9tBnyEiAiNVFqkXE0xnWIxJOCCuFV7pZmVXesG3GNpH3c8qBQ7mp+IgaLuIZAqlf5CTCMYf73EaAWP1p1XAcLyGDR9jZyB87NpbzGyx6vDxbWhARWaxjVbSSBrLMXAyZW6QVRx4RJZB+ElY3HOnaoXYdW9VwCzayom6GTJ5DDaKsVfpLXPFS5a1yTGUHkbqS+Lg4xEndE/Gt0z7RV7+r4vVcXks7UT8H3j5SjPQkJxea1+wIVcK2Nutjej9s9IO0c2Z645Oh3AVfuvrZ4plXbmbN/axMmx2V9uQz7ioer74x7byyGmIEwAAAAAAAPSEYofB0vyr1vGBX2l/VABW/RZVaGEbANPK6XSCwSxlAQEsAQAAAAAAAA==",
+              "base64+zstd"
+            ],
+            "executable": false,
+            "lamports": 9272823,
+            "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+            "rentEpoch": 18446744073709551615,
+            "space": 949
+          }
+        ]
+      }
+    },
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt",
+        {
+          "commitment": "confirmed",
+          "dataSlice": null,
+          "encoding": "base64+zstd",
+          "minContextSlot": null
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820019
+        },
+        "value": {
+          "data": [
+            "KLUv/QBYPQIABAOPNJK723tMm/3Tu4yrNBzgUoRX8sOBfTJ4RBlj3NVf7Vi6JMmZ3awCqgBfAB4AAQAIAE0HH46AABCQpyQALAYYg4GVgTI=",
+            "base64+zstd"
+          ],
+          "executable": false,
+          "lamports": 37292293,
+          "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "rentEpoch": 18446744073709551615,
+          "space": 4097
+        }
+      }
+    },
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "HKkiUSLkmE2CvpAa3E4fk7ATivuc1MNqmnzhNfnf7VVY",
+        {
+          "commitment": "confirmed",
+          "dataSlice": null,
+          "encoding": "base64+zstd",
+          "minContextSlot": null
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820021
+        },
+        "value": {
+          "data": [
+            "KLUv/QBYYQIAZmxvd2NvbmZbmoGB3O3TP4ZFjPMIO5yB/bEYiQFYFofWYFMz15b0fTIAHUnUc4HUISvwszMiqV7qfeI0y0znVdIuzzaxPpsNxHxYGw==",
+            "base64+zstd"
+          ],
+          "executable": false,
+          "lamports": 1419840,
+          "owner": "FLoWxxKoBrZtNj5NTPuy1tZcSU6Nnjtz7v5snrrUsNqm",
+          "rentEpoch": 18446744073709551615,
+          "space": 76
+        }
+      }
+    },
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "3AWgz2mFQhw3QFromhYd6guCJsNXzh1NVAi8wzKYYr9m",
+        {
+          "commitment": "confirmed",
+          "dataSlice": null,
+          "encoding": "base64+zstd",
+          "minContextSlot": null
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820022
+        },
+        "value": {
+          "data": [
+            "KLUv/QBYYQIAZmxvd2NvbmZbmoGB3O3TP4ZFjPMIO5yB/bEYiQFYFofWYFMz15b0fTIAUGWi7HqCOmEY4P0SrsCk1SX8rEVPk5IOPpP78IDVj5BYGw==",
+            "base64+zstd"
+          ],
+          "executable": false,
+          "lamports": 1419840,
+          "owner": "FLorgvPfcfirXaKvuFTDgeqZoDAMXAymZcnfNDK4mmGj",
+          "rentEpoch": 18446744073709551615,
+          "space": 76
+        }
+      }
+    }
+  ],
+  "wallet": "6TwqjGNQ8c2aUHvbpAjMd4bdHdone9CTrz3c8S71E2WW"
+}

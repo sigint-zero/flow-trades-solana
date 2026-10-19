@@ -1,0 +1,299 @@
+{
+  "blockhash": "7tpVBuRStjizWfifeMWg3rF2sz1NQpbrjgb6iVu6RWY8",
+  "expected": {
+    "block_height": 400000000,
+    "compute_limit": 1000000,
+    "priority_fee": 10000,
+    "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAsUUTGLKuKwdV4JgeLTIm6Jn//HMhk21XwKoGC3TtUkkltR9QAtV5+IuBGWaJQ2envznZaw1B6xUPzpZYfCtPcIbFH74b7XvFhJImbkPX6LlCGJkLgqxgnYJX7x2FAUkfcgUh+2tjdkv/bqa+c8yRcrksOOCcBtfmEObrNzR2RlL7VZgeP++u6dG3a/BmPLzYQHTeZiT332Z7a+Mhe32NUhIWfp5wpRLwVoBWsZcvzN8nnI2w7MZdm+zmWmq98DgdR5lwg7kqrKA6yaVNRkKkoO0lr6E5VgL/TE9kZ+Grh2rrvJ5HdafcOv9xV7JtMVHyNxm37vTsEqHTpB/cNQ3mlVBdUWP7WwuQRNg35BnQ/1B5SRd+MZTZPNj3DVLvtfKXfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAAabiFf+q4GE+2h/Y0YYwDXaxDncGus7VZig8AAAAAABBt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKkG3fbh7nWP3hhCXbzkbM3athr8TYO5DSf+vfko2KGL/H2DkAZJtgjDwrN1yJawsljlOACFKTMTxUB81JrIa63bjJclj04kifG7PRApFI4NgwtaE5na/xCEBI572Nvp+FnG+nrzvtutOj1l82qryXQxsbvkwtL24OR8pgIDRS9dYdUAyKs/+tCoa6tfU2Uxxt1eYrBibTPN7d+C6tfuxQ5G3sD6ofz49dJS3pHe3h6XWofEKMBpZaFU9+nspIimvLHyiN/IddecnJ2WkMebsCdDGKxhk/MGzwY8Z2Qim0lA12Zsb3ctdHJhZGVzIGdvbGRlbiBidWlsZCBoYXNoIDAxBQoABQJAQg8ACgAJAxAnAAAAAAAADwYABwALCQwBAQgXAAQHEwYIDA4SAAQFAwcBAhALDAwNAhFIAAHVAMirP/rQqGurX1NlMcbdXmKwYm0zze3fgurX7sUORhEAAAABoIYBAAAAAAAOsA0AAAAAAA+ghgEAAAAAAA6wDQAAAAAADAMHAAABCQ==",
+    "tx_version": 0
+  },
+  "last_valid_block_height": 400000000,
+  "name": "direct-fluxbeam",
+  "pools": [
+    {
+      "address": [
+        125,
+        131,
+        144,
+        6,
+        73,
+        182,
+        8,
+        195,
+        194,
+        179,
+        117,
+        200,
+        150,
+        176,
+        178,
+        88,
+        229,
+        56,
+        0,
+        133,
+        41,
+        51,
+        19,
+        197,
+        64,
+        124,
+        212,
+        154,
+        200,
+        107,
+        173,
+        219
+      ],
+      "mint_a": [
+        198,
+        250,
+        122,
+        243,
+        190,
+        219,
+        173,
+        58,
+        61,
+        101,
+        243,
+        106,
+        171,
+        201,
+        116,
+        49,
+        177,
+        187,
+        228,
+        194,
+        210,
+        246,
+        224,
+        228,
+        124,
+        166,
+        2,
+        3,
+        69,
+        47,
+        93,
+        97
+      ],
+      "mint_b": [
+        6,
+        155,
+        136,
+        87,
+        254,
+        171,
+        129,
+        132,
+        251,
+        104,
+        127,
+        99,
+        70,
+        24,
+        192,
+        53,
+        218,
+        196,
+        57,
+        220,
+        26,
+        235,
+        59,
+        85,
+        152,
+        160,
+        240,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "pool_type": "FLUXBEAM"
+    }
+  ],
+  "quote_request": {
+    "amount": 100000,
+    "input_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "only_direct_routes": true,
+    "output_mint": "So11111111111111111111111111111111111111112",
+    "slippage_bps": 100
+  },
+  "referral_wallet": null,
+  "router_program_id": "FLoWxxKoBrZtNj5NTPuy1tZcSU6Nnjtz7v5snrrUsNqm",
+  "rpc": [
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "9SxKNseG9pANJgJbpUfNTLPTWZajvi71ehq8QgCsDWan",
+        {
+          "commitment": "confirmed",
+          "dataSlice": null,
+          "encoding": "base64+zstd",
+          "minContextSlot": null
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820103
+        },
+        "value": {
+          "data": [
+            "KLUv/QBY9QcApA4BAf8G3fbh7nWP3hhCXbzkbM3athr8TYO5DSf+vfko2KGL/Gfp5wpRLwVoBWsZcvzN8nnI2w7MZdm+zmWmq98DgdR5Uh+2tjdkv/bqa+c8yRcrksOOCcBtfmEObrNzR2RlL7VR9QAtV5+IuBGWaJQ2envznZaw1B6xUPzpZYfCtPcIbMb6evO+2606PWXzaqvJdDGxu+TC0vbg5HymAgNFL11hBpuIV/6rgYT7aH9jRhjANdrEOdwa6ztVmKDwAAAAAAFR++G+17xYSSJm5D1+i5QhiZC4KsYJ2CV+8dhQFJH3IBQAECcABQAHAKCAoXAAAGY+ABCDNsoYkAI=",
+            "base64+zstd"
+          ],
+          "executable": false,
+          "lamports": 3145920,
+          "owner": "FLUXubRmkEi2q6K3Y9kBPg9248ggaZVsoSFhtJHSrm1X",
+          "rentEpoch": 18446744073709551615,
+          "space": 324
+        }
+      }
+    },
+    {
+      "method": "getTokenAccountBalance",
+      "params": [
+        "6XaUnKZXwAu5YQa8GYyCfoJMQ5d1YibcDgas3Y5jgDvC",
+        {
+          "commitment": "confirmed"
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820104
+        },
+        "value": {
+          "amount": "18308749",
+          "decimals": 9,
+          "uiAmount": 0.018308749,
+          "uiAmountString": "0.018308749"
+        }
+      }
+    },
+    {
+      "method": "getTokenAccountBalance",
+      "params": [
+        "7zdrjPLND3S6xQmrp5BPUU1gNppFS94MZ1Pwcfs1Y176",
+        {
+          "commitment": "confirmed"
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820104
+        },
+        "value": {
+          "amount": "1915809",
+          "decimals": 6,
+          "uiAmount": 1.915809,
+          "uiAmountString": "1.915809"
+        }
+      }
+    },
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        {
+          "commitment": "confirmed",
+          "dataSlice": null,
+          "encoding": "base64+zstd",
+          "minContextSlot": null
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820106
+        },
+        "value": {
+          "data": [
+            "KLUv/QBYkQIAAQAAAJj+huiNm+Lqi8HMpIeLKYjCQPUrhCS/tA7Rot3LXhmbcK9OmA0mGgAGAQEAAABicKqKWcWUBbRShshncubNEm6bil06OFNtN/e0FOi2Zw==",
+            "base64+zstd"
+          ],
+          "executable": false,
+          "lamports": 556483286048,
+          "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "rentEpoch": 18446744073709551615,
+          "space": 82
+        }
+      }
+    },
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "BAZqvEKEeuqzbyypfFZx2tZ3wHsGA26naNmquN8ZLGTc",
+        {
+          "commitment": "confirmed",
+          "dataSlice": null,
+          "encoding": "base64+zstd",
+          "minContextSlot": null
+        }
+      ],
+      "result": {
+        "context": {
+          "apiVersion": "4.3.0",
+          "slot": 458820107
+        },
+        "value": {
+          "data": [
+            "KLUv/QBYtQIAxAQGm4hX/quBhPtof2NGGMA12sQ53BrrO1WYoPAAAAAAAR1J1HOB1CEr8LMzIqle6n3iNMtM51XSLs82sT6bDcR8l4UAAQEAAADwHR8AAgCB6AYQMAM=",
+            "base64+zstd"
+          ],
+          "executable": false,
+          "lamports": 2073479,
+          "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "rentEpoch": 18446744073709551615,
+          "space": 165
+        }
+      }
+    }
+  ],
+  "swap_request": {
+    "compute_limit": 1000000,
+    "priority_fee": 10000,
+    "quote": {
+      "amount_in": "100000",
+      "amount_out": "906099",
+      "input_token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "minimum_out": "897038",
+      "mode": "ExactIn",
+      "output_token": "So11111111111111111111111111111111111111112",
+      "platform_fee": {
+        "amount": "4530",
+        "fee_bps": 50,
+        "fee_token": "So11111111111111111111111111111111111111112",
+        "side": "output"
+      },
+      "price_impact": "5.18",
+      "quote_time_ms": 608.788566,
+      "routes": [
+        {
+          "percent": 100,
+          "pool": {
+            "amount_in": "100000",
+            "amount_out": "906099",
+            "dex": "FluxBeam",
+            "fee": "250",
+            "fee_token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "input_token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "output_token": "So11111111111111111111111111111111111111112",
+            "pool_address": "9SxKNseG9pANJgJbpUfNTLPTWZajvi71ehq8QgCsDWan"
+          }
+        }
+      ],
+      "slippage_bps": 100,
+      "slot": 458820016
+    },
+    "tip": null,
+    "tx_version": null,
+    "wallet": "6TwqjGNQ8c2aUHvbpAjMd4bdHdone9CTrz3c8S71E2WW"
+  }
+}

@@ -67,6 +67,8 @@ yellowstone-grpc-proto = "12"
 tonic = "0.14"
 
 [dev-dependencies]
+async-trait = "0.1"
+solana-rpc-client = "2.2"
 sha2 = "0.10"
 tokio-tungstenite = "0.24"
 criterion = { version = "0.5", features = ["async_tokio"] }

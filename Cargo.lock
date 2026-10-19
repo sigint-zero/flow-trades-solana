@@ -1608,6 +1608,7 @@ dependencies = [
 name = "flow-trades"
 version = "0.4.0"
 dependencies = [
+ "async-trait",
  "axum",
  "base64 0.22.1",
  "bincode",
@@ -1627,6 +1628,7 @@ dependencies = [
  "solana-account-decoder",
  "solana-client",
  "solana-pubsub-client",
+ "solana-rpc-client",
  "solana-sdk",
  "solana-transaction-status-client-types",
  "spl-associated-token-account",
