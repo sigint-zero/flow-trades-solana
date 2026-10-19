@@ -30,7 +30,7 @@ concurrency:
 env:
   # The harness, pinned. Change it here, on main, to upgrade.
   AVH_GIT: https://github.com/trueoriginlabs/arons-development-agentic-harness
-  AVH_REV: 947fa23
+  AVH_REV: 5d588dc
 
 jobs:
   verify:

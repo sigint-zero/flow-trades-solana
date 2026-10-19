@@ -18,7 +18,8 @@
     "record": [
       "TODO.md"
     ],
-    "review": "every"
+    "review": "every",
+    "reviewerModel": "opus"
   },
   "protected": [
     "CLAUDE.md",
