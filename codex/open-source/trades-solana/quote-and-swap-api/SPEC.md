@@ -2,7 +2,7 @@
 
 **Repo:** `sigint-zero/flow-trades-solana`
 **Owner:** aron
-**Updated:** 2026-10-19 · verified against `flow-trades-solana@de3e09c`; R42–R48 adopted, not yet built
+**Updated:** 2026-10-19 · verified against `flow-trades-solana@cc434f6` (v0.5.0)
 
 ## What it is
 
@@ -201,8 +201,8 @@ which the server uses for R24.
 R46. The core is released by tag with a semantic version. A change to the bytes of a transaction
 built from an unchanged route is at least a minor version, named in the changelog.
 
-R47. Golden builds pin the core's output: recorded pool states and routes for every quotable venue,
-direct and multi-hop, are stored with their unsigned transaction bytes, and the build fails when the
+R47. Golden builds pin the core's output: recorded pool states and routes for every quotable venue
+with a live funded pool, direct and multi-hop, and for the builder's default compute budget, are stored with their unsigned transaction bytes, and the build fails when the
 bytes differ, until they are re-recorded in the same commit as the version bump.
 
 R48. The core holds nothing that belongs to one client: no keys, signing, submission, relays,
@@ -286,9 +286,18 @@ orders or accounts (`open-source.H1`).
     nonexistent `FEE_ACCOUNT`; `src/config.rs:114` calls `REFERRAL_ACCOUNT` a token account; README says
     1–5 hops (`README.md:179`) and `/health` reports the split (`:286`); docs list live venues as not
     quoted (`docs.html:338-339`), "~5 bps multi-hop" (`:351`), 1–5 hops, v0.3.0 (`index.html:334, 371`).
+16. R44 is met with process-wide state behind public setters: the cluster clock and slot, the
+    platform fee, pump.fun fee tables and recipients, and the tick, bin and mint caches
+    (`crates/core/src/build.rs` module notes). Two quoters in one process share it; making it
+    per-instance would let them differ, at the cost of touching every venue's quote path.
+17. Pumpup's AMM is quotable but has no golden build (R47): no pool of it had funded vaults when
+    the goldens were recorded. A funded pool would let one be recorded.
 
 ## Decisions
 
+- **2026-10-19** — R44 is satisfied by process-wide state behind public setters with documented
+  defaults, and R47 by every venue with a live funded pool; both rulings came with the swap-core
+  build (owner's delegate). → R47
 - **2026-10-19** — The owner adopted the swap core as a library: the quoter, route search,
   executors and router wrap move into a server-free crate with a public route builder and golden
   builds, so the managed daemon builds the same swaps. → R42–R48
