@@ -32,3 +32,6 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
   - [x] Version 0.5.0 for the core and the server; `CHANGELOG.md` names the core and its public
         API, and that built bytes are unchanged.
   - [x] README: the workspace layout, linking the core, and the test commands.
+  - [ ] Open: `normal_dependencies_name_no_server_crate` fails on `tower-http`, which every
+        Solana RPC client brings in through `reqwest`; asked the owner how the check should read.
+        Every other check passes; the review has not run.

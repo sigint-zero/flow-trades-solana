@@ -59,3 +59,28 @@ Durable findings: what was decided and why, what was measured, what was ruled ou
   documents each with its setter and default. The owner ruled that global state behind public
   setters, each with a documented compiled default, satisfies R44; whether it becomes
   per-instance stays an open question in the codex.
+- The core links `tower-http` and cannot avoid it: `solana-client` → `solana-rpc-client` needs
+  `reqwest` 0.12 with `brotli`, and `reqwest` 0.12.28 takes `tower-http` unconditionally on
+  native targets (its decompression and redirect layers, client-side). Every crate that holds an
+  `RpcClient` has it in its normal tree; only pinning an old `reqwest` would hide it. `axum`,
+  `rusqlite`, `prometheus`, `yellowstone-grpc-client`, `tonic` and `clap` are absent. The tree
+  also holds `hyper` and `solana-metrics` for the same reason.
+- A module moved into the core stays reachable at its old path through `pub use
+  flow_trades_core::{build, constants, execution, pool, quote}` in the server's `lib.rs`; paths
+  like `flow_trades::pool::types::PoolType` resolve through the re-export. What used to live in
+  `stream` (the clock, `account_mirror`, `observed_fees`, `tx_version`) is re-exported from
+  `stream` the same way.
+- The orphan rule forbids the server implementing axum's `IntoResponse` for the core's
+  `TradeError`, so the server wraps it in `error::ApiError`; `?` converts through `From`, and
+  `Display` delegates so callers that print the error see the same text.
+- Workspace feature unification hides a missing feature in the core: in the workspace, `tokio`
+  gets the server's `full`. Only the standalone copy build compiles the core with its own
+  features, so it is the check that catches one. The copy takes the repository's `Cargo.lock`
+  and builds `--offline`; cargo drops the entries the core does not use. Its first run rebuilds
+  the dependencies under the core's feature set (about a minute); a nested `cargo build` inside
+  `cargo test` does not block on the shared target directory.
+- `quote::dlmm`'s unit test reads `tests/fixtures/dlmm_swaps.json` relative to its own file, so
+  the core carries a copy at `crates/core/tests/fixtures/`. The root copy is now unused; `tests/`
+  is outside the core-crate task's files, so it stays until removed separately.
+- `no_stray_version_literals` scans only its own crate's `src/` and `tests/`, so the core and
+  the server each run one.
