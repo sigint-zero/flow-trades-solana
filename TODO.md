@@ -29,4 +29,6 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
         clock (`clock`), the account mirror and observed fees (`pool`) and `tx_version` into the
         core; the server re-exports them at their old paths and maps `TradeError` onto HTTP
         through its own `ApiError`. Goldens byte-identical, 697 unit tests green.
-  - [ ] Version 0.5.0 for the core and the server, `CHANGELOG.md`, README layout.
+  - [x] Version 0.5.0 for the core and the server; `CHANGELOG.md` names the core and its public
+        API, and that built bytes are unchanged.
+  - [ ] README layout.
