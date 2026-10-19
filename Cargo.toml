@@ -6,6 +6,12 @@ license = "MIT"
 description = "Self-hosted Solana swap API. Direct AMM execution across 21 pool types via Yellowstone Geyser gRPC."
 repository = "https://github.com/sigint-zero/flow-trades-solana"
 
+[workspace]
+members = ["crates/core"]
+
+[workspace.package]
+edition = "2021"
+
 [lib]
 name = "flow_trades"
 path = "src/lib.rs"

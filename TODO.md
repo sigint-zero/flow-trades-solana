@@ -21,3 +21,10 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
         `src/config.rs` left as on harness, default compute path now pinned); awaiting a PASS.
 - [ ] core-crate: the server-free `flow-trades-core` crate under `crates/core`, standalone
       manifest, nothing client-specific, version 0.5.0 with a changelog.
+  - [x] Spec `crates/core/tests/standalone.rs` (R42, R46, R48): a copy of the folder builds on
+        its own, no server crate in its normal dependencies, no key, signing or submission in its
+        sources, version 0.5.0 named in `CHANGELOG.md`. The root manifest is a workspace; the
+        core is a stub at 0.0.0 inheriting its edition.
+  - [ ] Move pool, quote, execution, the route builder, the chain clock and the quoter's caches
+        into the core; the server re-exports them and keeps axum's error mapping.
+  - [ ] Version 0.5.0 for the core and the server, `CHANGELOG.md`, README layout.
