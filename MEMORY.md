@@ -59,12 +59,15 @@ Durable findings: what was decided and why, what was measured, what was ruled ou
   documents each with its setter and default. The owner ruled that global state behind public
   setters, each with a documented compiled default, satisfies R44; whether it becomes
   per-instance stays an open question in the codex.
-- The core links `tower-http` and cannot avoid it: `solana-client` → `solana-rpc-client` needs
-  `reqwest` 0.12 with `brotli`, and `reqwest` 0.12.28 takes `tower-http` unconditionally on
-  native targets (its decompression and redirect layers, client-side). Every crate that holds an
-  `RpcClient` has it in its normal tree; only pinning an old `reqwest` would hide it. `axum`,
-  `rusqlite`, `prometheus`, `yellowstone-grpc-client`, `tonic` and `clap` are absent. The tree
-  also holds `hyper` and `solana-metrics` for the same reason.
+- The core links `tower-http` transitively and cannot avoid it: `solana-client` →
+  `solana-rpc-client` needs `reqwest` 0.12 with `brotli`, and `reqwest` 0.12.28 takes
+  `tower-http` unconditionally on native targets for its client-side decompression and redirect
+  layers. Every crate that holds an `RpcClient` has it in its normal tree, along with `hyper` and
+  `solana-metrics`; only pinning an old `reqwest` would hide it, which proves nothing for a
+  consumer with its own lockfile. It serves nothing, so it is not a server dependency. The owner
+  ruled the check accordingly: `standalone.rs` forbids `axum`, `rusqlite`, `prometheus`,
+  `yellowstone-grpc-client`, `tonic` and `clap` anywhere in the core's normal tree, and
+  `tower-http` only as a direct dependency of the core (`cargo tree --depth 1`).
 - A module moved into the core stays reachable at its old path through `pub use
   flow_trades_core::{build, constants, execution, pool, quote}` in the server's `lib.rs`; paths
   like `flow_trades::pool::types::PoolType` resolve through the re-export. What used to live in
