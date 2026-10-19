@@ -45,3 +45,11 @@ Durable findings: what was decided and why, what was measured, what was ruled ou
 - The shared `CARGO_TARGET_DIR` can serve a stale build: after verify's red-first builds the stub
   commit in a temporary worktree, `cargo test --test golden_builds` in the checkout ran the stub
   library (0-byte builds, 3 of 3 failing) until `touch src/lib.rs` forced a rebuild.
+- The builder still reads process-wide state through setters, as the quoter does: the cluster
+  clock and slot (`stream::note_block_time`, `note_slot`), pump.fun fee tables and AMM fee
+  recipients, the AMM recipient round-robin, and tick, bin and mint caches. `src/build.rs`
+  documents each with its setter and default. Whether these become per-instance inputs is the
+  swap-core research's open question 1, left to the core crate.
+- `src/config.rs`'s `test_rpc_url_defaults_empty` existed before this branch; editing it breaks
+  the frozen-tests rule, and reverting it fails `cargo test --lib` wherever `RPC_URL` is exported,
+  verify's own environment included. It was raised with `avh ask`.
