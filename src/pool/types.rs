@@ -91,6 +91,34 @@ impl PoolType {
             _ => None,
         }
     }
+
+    /// The pool type a quote's venue label (its `dex` field) names.
+    pub fn from_label(label: &str) -> Option<Self> {
+        match label {
+            "Raydium V4" => Some(PoolType::RaydiumV4),
+            "Raydium CPMM" => Some(PoolType::RaydiumCpmm),
+            "Raydium CLMM" => Some(PoolType::RaydiumCl),
+            "Raydium LP" => Some(PoolType::RaydiumLp),
+            "PumpFun" => Some(PoolType::PumpFun),
+            "PumpFun AMM" => Some(PoolType::PumpFunAmm),
+            "Meteora" => Some(PoolType::Meteora),
+            "Meteora DLMM" => Some(PoolType::MeteoraDlmm),
+            "Meteora DAMM" => Some(PoolType::MeteoraDamm),
+            "Meteora DBC" => Some(PoolType::MeteoraDbc),
+            "Orca" => Some(PoolType::Orca),
+            "FluxBeam" => Some(PoolType::FluxBeam),
+            "FlashTrade" => Some(PoolType::FlashTrade),
+            "Byreal" => Some(PoolType::Byreal),
+            "DefiTuna Fusion" => Some(PoolType::DefiTunaFusion),
+            "DefiTuna Pools" => Some(PoolType::DefiTunaPools),
+            "Saros" => Some(PoolType::Saros),
+            "PancakeSwap" => Some(PoolType::PancakeSwap),
+            "Dooar" => Some(PoolType::Dooar),
+            "Pumpup" => Some(PoolType::Pumpup),
+            "Pumpup Bonding" => Some(PoolType::PumpupBonding),
+            _ => None,
+        }
+    }
 }
 
 impl fmt::Display for PoolType {
@@ -653,6 +681,23 @@ impl PoolState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // open-source/trades-solana/quote-and-swap-api.R43: a quote's labels resolve to the pool types quoted
+    #[test]
+    fn every_quote_label_names_its_pool_type() {
+        let all = [
+            PoolType::RaydiumV4, PoolType::RaydiumCpmm, PoolType::RaydiumCl, PoolType::RaydiumLp, PoolType::PumpFun,
+            PoolType::PumpFunAmm, PoolType::Meteora, PoolType::MeteoraDlmm, PoolType::MeteoraDamm, PoolType::MeteoraDbc,
+            PoolType::Orca, PoolType::FluxBeam, PoolType::FlashTrade, PoolType::Byreal, PoolType::DefiTunaFusion,
+            PoolType::DefiTunaPools, PoolType::Saros, PoolType::PancakeSwap, PoolType::Dooar, PoolType::Pumpup,
+            PoolType::PumpupBonding,
+        ];
+        for t in all {
+            assert_eq!(PoolType::from_label(crate::quote::router::label_for_pool_type(t)), Some(t), "{t}");
+        }
+        assert_eq!(PoolType::from_label("Unknown"), None);
+        assert_eq!(PoolType::from_label("NonExistent DEX"), None);
+    }
 
     #[test]
     fn test_pool_type_display() {

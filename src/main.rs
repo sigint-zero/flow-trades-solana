@@ -415,30 +415,23 @@ async fn main() {
             Some(s) => Pubkey::from_str(s).expect("Invalid ROUTER_PROGRAM_ID"),
             None => flow_trades::constants::FLOW_ROUTER_PROGRAM_ID,
         };
-        // Read treasury_wallet from the on-chain config PDA
+        // Fee rate and treasury from the on-chain config PDA
         let config_pda = flow_trades::execution::router::config_pda(&router_program_id);
-        match rpc.get_account(&config_pda).await {
-            Ok(acct) if acct.data.len() >= 76 => {
-                let fee_bps = u16::from_le_bytes(acct.data[40..42].try_into().unwrap());
-                let treasury_wallet = Pubkey::new_from_array(acct.data[42..74].try_into().unwrap());
-                flow_trades::quote::router::set_platform_fee_bps(fee_bps);
-                let rc = RouterConfig {
-                    program_id: router_program_id,
-                    treasury_wallet,
-                    referral_wallet: referral_account,
-                    fee_bps,
-                };
+        match RouterConfig::load(&rpc, router_program_id).await {
+            Ok(onchain) => {
+                let rc = RouterConfig { referral_wallet: referral_account, ..onchain };
+                flow_trades::quote::router::set_platform_fee_bps(rc.fee_bps);
                 info!(
                     program = %router_program_id,
                     layout = ?rc.layout(),
                     config_pda = %config_pda,
-                    fee_bps,
+                    fee_bps = rc.fee_bps,
                     referral = ?referral_account,
                     "on-chain router active (all swaps routed through the router)"
                 );
                 Some(rc)
             }
-            _ => {
+            Err(_) => {
                 tracing::warn!("Router config PDA not found — swaps will fail until router program is deployed");
                 None
             }
@@ -447,6 +440,10 @@ async fn main() {
 
     // Create Prometheus metrics
     let metrics = Arc::new(api::Metrics::new());
+
+    // Every /swap is built here, from what the server holds.
+    let builder = flow_trades::build::RouteBuilder::new(Arc::clone(&rpc), Arc::clone(&cache), Arc::clone(&registry), router_config)
+        .with_lookup_tables(Arc::clone(&alt_cache));
 
     // Create app state
     let state = Arc::new(AppState {
@@ -457,12 +454,10 @@ async fn main() {
         blockhash_cache,
         stream_stats,
         alt_cache,
-        router_config,
+        builder,
         pool_db,
         metrics,
-        known_fee_atas: dashmap::DashSet::new(),
         account_mirror,
-        mint_program_cache: Arc::new(dashmap::DashMap::new()),
         swap_broadcast,
         price_oracle,
     });

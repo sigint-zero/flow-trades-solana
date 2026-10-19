@@ -6,5 +6,18 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
 
 - [ ] route-builder: the public route builder, typed routes, inputs handed in, the router config
       reader, and golden builds recorded from the pre-refactor `/swap`.
+  - [x] Specs `tests/golden_builds.rs` and `tests/router_config.rs`; 33 goldens recorded from
+        the pre-refactor `/swap` by `examples/record_goldens.rs`: 18 direct venues (all with a
+        live funded pool; Pumpup's AMM has none), four 2-hop and two 3-hop at a fixed budget;
+        seven on the builder's defaults, two sized by a DLMM walk; v0 and v1 pinned. Stubs of
+        `flow_trades::build` and `RouterConfig::{from_account_data, load}`.
+  - [x] `RouterConfig::load` and its parser `RouterConfig::from_account_data`, used by `main.rs`
+        and the recorder.
+  - [x] Typed routes: `Route::from_quote` resolves each hop's label once (`PoolType::from_label`).
+  - [x] `RouteBuilder` holding the multi-hop builder, router wrap, hop floors and compute sizing,
+        taking its inputs explicitly; process-wide inputs documented with setters and defaults;
+        `/swap` calls it and nothing else builds a swap. All 33 goldens byte-identical.
+  - [ ] Review: owner answered the first passes (setters satisfy R44, Pumpup's AMM unrecordable,
+        `src/config.rs` left as on harness, default compute path now pinned); awaiting a PASS.
 - [ ] core-crate: the server-free `flow-trades-core` crate under `crates/core`, standalone
       manifest, nothing client-specific, version 0.5.0 with a changelog.
