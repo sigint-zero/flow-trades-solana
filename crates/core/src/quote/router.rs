@@ -126,7 +126,7 @@ fn is_quotable(pool_type: PoolType) -> bool {
 }
 
 /// Get the label for a pool type from the program_id_to_label mapping.
-pub(crate) fn label_for_pool_type(pool_type: PoolType) -> &'static str {
+pub fn label_for_pool_type(pool_type: PoolType) -> &'static str {
     match pool_type {
         PoolType::RaydiumV4 => "Raydium V4",
         PoolType::RaydiumCpmm => "Raydium CPMM",
@@ -249,7 +249,7 @@ pub struct Quoter {
     registry: Arc<PoolRegistry>,
     cache: Arc<PoolCache>,
     rpc: Arc<RpcClient>,
-    mirror: Option<Arc<crate::stream::account_mirror::AccountMirror>>,
+    mirror: Option<Arc<crate::pool::account_mirror::AccountMirror>>,
     /// Stale-while-revalidate: when set, quoting a pool whose cached state is
     /// older than this schedules a BACKGROUND re-read and answers from the
     /// cached state immediately. The quote path itself never waits on RPC for
@@ -281,7 +281,7 @@ impl Quoter {
         registry: Arc<PoolRegistry>,
         cache: Arc<PoolCache>,
         rpc: Arc<RpcClient>,
-        mirror: Arc<crate::stream::account_mirror::AccountMirror>,
+        mirror: Arc<crate::pool::account_mirror::AccountMirror>,
     ) -> Self {
         Self {
             registry,
@@ -335,7 +335,7 @@ impl Quoter {
         let best_three_hop = three_hop_routes.iter().max_by_key(|r| r.final_amount_out);
 
         // Last block the stream has seen (0 until the first one arrives).
-        let context_slot = crate::stream::latest_slot();
+        let context_slot = crate::clock::latest_slot();
         let elapsed = start.elapsed().as_secs_f64() * 1000.0; // milliseconds
 
         // Find the overall best output amount
@@ -621,7 +621,7 @@ impl Quoter {
         };
         let pool = clmm::ClmmPool {
             layout, sqrt_price_x64: params.sqrt_price_x64, liquidity: params.liquidity, tick_current, tick_spacing, fee_ppm, fee_ext,
-            adaptive_fee: ticks.adaptive_fee, now: crate::stream::chain_unix_time(),
+            adaptive_fee: ticks.adaptive_fee, now: crate::clock::chain_unix_time(),
         };
         // no further than the tick arrays the swap instruction will carry
         let bound = ticks.swap_tick_bound(layout, tick_current, tick_spacing, params.a_to_b);
@@ -687,7 +687,7 @@ impl Quoter {
             if reserves.computed_at == 0 {
                 return Eval::Cold; // reserves never computed (old warm file)
             }
-            let now = crate::stream::chain_unix_time();
+            let now = crate::clock::chain_unix_time();
             return Eval::Quoted(super::meteora_std::swap_exact_in(reserves, a_to_b, amount, now).map(|(out, fee)| {
                 let (rin, rout) = if a_to_b { (reserves.token_a_amount, reserves.token_b_amount) } else { (reserves.token_b_amount, reserves.token_a_amount) };
                 (out, fee, rin as u128, rout as u128)
@@ -718,7 +718,7 @@ impl Quoter {
                 Some(b) if b.is_current(pair, self.cache.ttl()) => b,
                 _ => return Eval::Cold,
             };
-            let slot = crate::stream::latest_slot().max(bins.slot);
+            let slot = crate::clock::latest_slot().max(bins.slot);
             return match super::dlmm::swap_exact_in(&bins, swap_for_y, amount, bins.chain_now(), slot, super::dlmm::SWAP_ARRAYS) {
                 Ok(q) if q.amount_out > 0 => {
                     let (rin, rout) = bins.implied_reserves(swap_for_y);
@@ -805,7 +805,7 @@ impl Quoter {
         }
         // Raydium AMM v4: the program's own arithmetic on `vault − need_take_pnl`.
         if let PoolState::RaydiumV4 { coin_mint, swap_fee_numerator, swap_fee_denominator, need_take_pnl_coin, need_take_pnl_pc, status, pool_open_time, .. } = state {
-            let now = crate::stream::chain_unix_time();
+            let now = crate::clock::chain_unix_time();
             if !crate::execution::amms::raydium_v4::can_swap(*status, *pool_open_time, now) {
                 return None;
             }
@@ -834,7 +834,7 @@ impl Quoter {
             }
         }
         // A fee measured from this pool's own recent swaps, at ppm resolution.
-        if let Some(ppm) = crate::stream::observed_fees::get_fresh_ppm(&entry.address, OBSERVED_FEE_MAX_AGE) {
+        if let Some(ppm) = crate::pool::observed_fees::get_fresh_ppm(&entry.address, OBSERVED_FEE_MAX_AGE) {
             let fee = (amount as u128 * ppm as u128).div_ceil(1_000_000);
             let in_less = (amount as u128).checked_sub(fee)?;
             let out = u64::try_from(reserve_out.checked_mul(in_less)? / reserve_in.checked_add(in_less)?).ok()?;
@@ -1725,9 +1725,9 @@ const OBSERVED_FEE_MAX_AGE: std::time::Duration = std::time::Duration::from_secs
 fn quote_dbc(input_mint: &Pubkey, base_mint: &Pubkey, quote_mint: &Pubkey, curve: &super::dbc::DbcCurve, amount: u64) -> Option<LegResult> {
     let quote_to_base = if input_mint == quote_mint { true } else if input_mint == base_mint { false } else { return None };
     let current_point = match curve.config.activation_type {
-        1 => crate::stream::chain_unix_time(),
+        1 => crate::clock::chain_unix_time(),
         _ => {
-            let s = crate::stream::latest_slot();
+            let s = crate::clock::latest_slot();
             if s == 0 { curve.activation_point } else { s }
         }
     };
@@ -1753,9 +1753,9 @@ fn quote_damm_v2(
     }
     let a_to_b = if input_mint == mint_a { true } else if input_mint == mint_b { false } else { return None };
     let current_point = match activation_type {
-        1 => crate::stream::chain_unix_time(),
+        1 => crate::clock::chain_unix_time(),
         _ => {
-            let s = crate::stream::latest_slot();
+            let s = crate::clock::latest_slot();
             if s == 0 { activation_point } else { s }
         }
     };
@@ -1787,7 +1787,7 @@ fn venue_fee_bps(state: &PoolState, pool_type: PoolType, pool: &Pubkey) -> u16 {
             return *trade_fee_bps;
         }
     }
-    if let Some(bps) = crate::stream::observed_fees::get_fresh(pool, OBSERVED_FEE_MAX_AGE) {
+    if let Some(bps) = crate::pool::observed_fees::get_fresh(pool, OBSERVED_FEE_MAX_AGE) {
         return bps;
     }
     match state {
@@ -1862,7 +1862,7 @@ mod tests {
         assert_eq!(venue_fee_bps(&st, PoolType::PumpFunAmm, &Pubkey::new_unique()), 120);
         // a streamed observation overrides the table
         let p = Pubkey::new_unique();
-        crate::stream::observed_fees::record(p, 33_300);
+        crate::pool::observed_fees::record(p, 33_300);
         assert_eq!(venue_fee_bps(&st, PoolType::PumpFunAmm, &p), 333);
         let (out, fee) = leg_out(120, 100_000_000_000, 200_000_000_000_000, 1_000_000_000).unwrap();
         assert_eq!(out, compute_constant_product_out(100_000_000_000, 200_000_000_000_000, 1_000_000_000, 120).unwrap());
@@ -2211,16 +2211,16 @@ mod tests {
         }
     }
 
-    fn v4_quoter() -> (Arc<PoolRegistry>, Arc<crate::pool::cache::PoolCache>, Arc<crate::stream::account_mirror::AccountMirror>, Quoter) {
+    fn v4_quoter() -> (Arc<PoolRegistry>, Arc<crate::pool::cache::PoolCache>, Arc<crate::pool::account_mirror::AccountMirror>, Quoter) {
         let registry = Arc::new(PoolRegistry::new());
         let cache = Arc::new(crate::pool::cache::PoolCache::new(60_000));
-        let mirror = Arc::new(crate::stream::account_mirror::AccountMirror::new());
+        let mirror = Arc::new(crate::pool::account_mirror::AccountMirror::new());
         let rpc = Arc::new(RpcClient::new("http://localhost:8899".to_string()));
         let quoter = Quoter::with_mirror(Arc::clone(&registry), Arc::clone(&cache), rpc, Arc::clone(&mirror));
         (registry, cache, mirror, quoter)
     }
 
-    fn v4_pool(registry: &PoolRegistry, cache: &crate::pool::cache::PoolCache, mirror: &crate::stream::account_mirror::AccountMirror, coin: Pubkey, pc: Pubkey, vaults: (u64, u64), pnl: (u64, u64)) -> Pubkey {
+    fn v4_pool(registry: &PoolRegistry, cache: &crate::pool::cache::PoolCache, mirror: &crate::pool::account_mirror::AccountMirror, coin: Pubkey, pc: Pubkey, vaults: (u64, u64), pnl: (u64, u64)) -> Pubkey {
         let (pool, cv, pv) = (Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique());
         registry.add(PoolEntry { address: pool, pool_type: PoolType::RaydiumV4, mint_a: coin, mint_b: pc });
         cache.insert(pool, v4_state(cv, pv, coin, pc, pnl.0, pnl.1));

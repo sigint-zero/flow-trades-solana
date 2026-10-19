@@ -21,3 +21,18 @@ Where each task stands. Tasks are defined in `tasks.yaml`; the rules they prove 
         `src/config.rs` left as on harness, default compute path now pinned); awaiting a PASS.
 - [ ] core-crate: the server-free `flow-trades-core` crate under `crates/core`, standalone
       manifest, nothing client-specific, version 0.5.0 with a changelog.
+  - [x] Spec `crates/core/tests/standalone.rs` (R42, R46, R48): a copy of the folder builds on
+        its own, no server crate in its normal dependencies, no key, signing or submission in its
+        sources, version 0.5.0 named in `CHANGELOG.md`. The root manifest is a workspace; the
+        core is a stub at 0.0.0 inheriting its edition.
+  - [x] Move pool, quote, execution, the route builder, the router config reader, the chain
+        clock (`clock`), the account mirror and observed fees (`pool`) and `tx_version` into the
+        core; the server re-exports them at their old paths and maps `TradeError` onto HTTP
+        through its own `ApiError`. Goldens byte-identical, 697 unit tests green.
+  - [x] Version 0.5.0 for the core and the server; `CHANGELOG.md` names the core and its public
+        API, and that built bytes are unchanged.
+  - [x] README: the workspace layout, linking the core, and the test commands.
+  - [x] The owner ruled `tower-http` allowed transitively (it reaches every Solana RPC client
+        through `reqwest`) and forbidden as a direct dependency; the spec says so, folded into
+        its own commit. Every check passes.
+  - [ ] Review: awaiting a PASS.

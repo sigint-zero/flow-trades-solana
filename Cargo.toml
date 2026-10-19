@@ -1,10 +1,16 @@
 [package]
 name = "flow-trades"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 license = "MIT"
 description = "Self-hosted Solana swap API. Direct AMM execution across 21 pool types via Yellowstone Geyser gRPC."
 repository = "https://github.com/sigint-zero/flow-trades-solana"
+
+[workspace]
+members = ["crates/core"]
+
+[workspace.package]
+edition = "2021"
 
 [lib]
 name = "flow_trades"
@@ -15,6 +21,8 @@ name = "flow-trades"
 path = "src/main.rs"
 
 [dependencies]
+flow-trades-core = { path = "crates/core", version = "0.5.0" }
+
 # Solana
 solana-sdk = "2.2"
 solana-client = "2.2"

@@ -11,8 +11,8 @@
 //!
 //! | Input | Read by | Set with | Until set |
 //! |-|-|-|-|
-//! | Cluster clock | CLMM walk estimates (compute sizing); DLMM's when its Clock read failed | `stream::note_block_time` | the wall clock |
-//! | Latest slot | slot-activated venues | `stream::note_slot` | 0 |
+//! | Cluster clock | CLMM walk estimates (compute sizing); DLMM's when its Clock read failed | `clock::note_block_time` | the wall clock |
+//! | Latest slot | slot-activated venues | `clock::note_slot` | 0 |
 //! | pump.fun AMM fee recipients | pump.fun AMM swaps | `execution::amms::pumpfun_amm::load_fee_tiers`, `set_recipients` | resolved per pool over RPC |
 //! | pump.fun AMM and bonding fee tables | their quotes | the venues' `load_fee_tiers`, `set_fee_tiers` | the compiled tables |
 //! | Tick arrays, bin arrays, mint facts | CLMM, DLMM and Token-2022 builds | filled by the quoter and the builder | read over RPC on first use |

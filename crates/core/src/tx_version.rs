@@ -109,7 +109,7 @@ mod tests {
         let mut files = Vec::new();
         walk(&root.join("src"), &mut files);
         walk(&root.join("tests"), &mut files);
-        let me = root.join("src/stream/tx_version.rs");
+        let me = root.join("src/tx_version.rs");
         let mut offenders = Vec::new();
         for f in files {
             if f == me {

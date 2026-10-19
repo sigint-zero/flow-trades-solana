@@ -1,12 +1,13 @@
-pub mod account_mirror;
 pub mod block_refresh;
 pub mod block_scanner;
 pub mod blockhash;
 pub mod geyser;
-pub mod observed_fees;
 pub mod swap_stream;
-pub mod tx_version;
 pub mod types;
+
+pub use flow_trades_core::clock::{chain_unix_time, latest_slot, note_block_time, note_slot, LATEST_SLOT};
+pub use flow_trades_core::pool::{account_mirror, observed_fees};
+pub use flow_trades_core::tx_version;
 
 use std::sync::Arc;
 
@@ -16,48 +17,6 @@ use crate::pool::cache::PoolCache;
 use crate::pool::registry::PoolRegistry;
 
 pub use types::{StreamConfig, StreamStats};
-
-/// Highest slot seen on any stream (Geyser block/account updates or the RPC
-/// blockSubscribe fallback). Read by slot-activated fee schedules (DAMM v2).
-pub static LATEST_SLOT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-
-pub fn note_slot(slot: u64) {
-    LATEST_SLOT.fetch_max(slot, std::sync::atomic::Ordering::Relaxed);
-}
-
-pub fn latest_slot() -> u64 {
-    LATEST_SLOT.load(std::sync::atomic::Ordering::Relaxed)
-}
-
-/// Newest block timestamp seen (unix s) and the wall-clock second it arrived.
-static LATEST_BLOCK_TIME: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
-static BLOCK_TIME_SEEN_AT: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
-
-fn wall_unix() -> i64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
-}
-
-pub fn note_block_time(unix: i64) {
-    use std::sync::atomic::Ordering::Relaxed;
-    if unix > LATEST_BLOCK_TIME.load(Relaxed) {
-        BLOCK_TIME_SEEN_AT.store(wall_unix(), Relaxed);
-        LATEST_BLOCK_TIME.store(unix, Relaxed);
-    }
-}
-
-/// The cluster clock (`Clock::unix_timestamp`) as best known: the newest block
-/// timestamp, advanced by the wall time since that block arrived; the wall
-/// clock before any block. Fee schedules, dynamic-fee decay and vault profit
-/// unlocks run on the cluster clock, which trails wall time by 1–2 s — at a
-/// period boundary the wall clock picks the wrong period.
-pub fn chain_unix_time() -> u64 {
-    use std::sync::atomic::Ordering::Relaxed;
-    let t = LATEST_BLOCK_TIME.load(Relaxed);
-    if t == 0 {
-        return wall_unix().max(0) as u64;
-    }
-    (t + (wall_unix() - BLOCK_TIME_SEEN_AT.load(Relaxed)).max(0)).max(0) as u64
-}
 
 /// Optional swap-stream context. When present on `StreamManager`, every
 /// block update fed by Yellowstone is also passed through the swap parser
@@ -167,5 +126,40 @@ mod tests {
         );
         assert!(mgr.config.geyser_endpoint.is_some());
         assert!(mgr.config.geyser_token.is_some());
+    }
+
+    /// The transaction version is declared only in the core's `tx_version`: a stray
+    /// `max_supported_transaction_version` in the server blinds that ingest path the moment a
+    /// newer transaction lands in a block. Scans the server's `src/` and `tests/`.
+    #[test]
+    fn no_stray_version_literals() {
+        fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for e in std::fs::read_dir(dir).unwrap() {
+                let p = e.unwrap().path();
+                if p.is_dir() {
+                    walk(&p, out);
+                } else if p.extension().is_some_and(|x| x == "rs") {
+                    out.push(p);
+                }
+            }
+        }
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let mut files = Vec::new();
+        walk(&root.join("src"), &mut files);
+        walk(&root.join("tests"), &mut files);
+        let mut offenders = Vec::new();
+        for f in files {
+            let src = std::fs::read_to_string(&f).unwrap();
+            for (i, line) in src.lines().enumerate() {
+                let l = line.trim();
+                if l.starts_with("//") {
+                    continue;
+                }
+                if l.contains("max_supported_transaction_version") && !l.contains("MAX_SUPPORTED_TX_VERSION") {
+                    offenders.push(format!("{}:{}: {}", f.display(), i + 1, l));
+                }
+            }
+        }
+        assert!(offenders.is_empty(), "version declared outside tx_version.rs:\n{}", offenders.join("\n"));
     }
 }

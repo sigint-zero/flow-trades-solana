@@ -4,7 +4,7 @@ use std::time::Instant;
 use axum::extract::{Query, State};
 use axum::Json;
 
-use crate::error::TradeError;
+use crate::error::ApiError;
 use crate::quote::types::{QuoteParams, QuoteRequest};
 use crate::quote::QuoteResponse;
 
@@ -14,7 +14,7 @@ use super::AppState;
 pub async fn handle_quote(
     State(state): State<Arc<AppState>>,
     Query(params): Query<QuoteParams>,
-) -> Result<Json<QuoteResponse>, TradeError> {
+) -> Result<Json<QuoteResponse>, ApiError> {
     let start = Instant::now();
     let req = QuoteRequest::from_params(&params)?;
 
