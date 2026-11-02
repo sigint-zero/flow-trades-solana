@@ -2,7 +2,7 @@
 
 **Repo:** `sigint-zero/flow-trades-solana`
 **Owner:** aron
-**Updated:** 2026-10-19 · verified against `flow-trades-solana@cc434f6` (v0.5.0)
+**Updated:** 2026-10-19 · verified against `flow-trades-solana@cd3954e` (v0.5.0)
 
 ## What it is
 
@@ -45,8 +45,12 @@ R8. Quotes are exact-input only. `amount_out` is what the route delivers to the 
 account, net of Token-2022 transfer fees on both legs and before the router fee. Each route step
 reports its own amounts and the venue fee in the token the venue charges it in.
 
-R9. `minimum_out` is `floor(amount_out × (10000 − slippage) / 10000)`: the floor the router checks
-on the gross output, before it charges its fee (open-source/router-solana/swap-routing).
+R9. `minimum_out` bounds what the recipient receives after the router fee. The floor is
+`floor(net × (10000 − slippage) / 10000)`, where
+`net = amount_out − floor(amount_out × fee_bps / 10000)`, and `minimum_out`, which the router
+checks on the gross output before its fee
+(open-source/router-solana/swap-routing.R13), is the least gross output whose remainder after the
+fee, rounded down as the router rounds it, is at least that floor.
 
 R10. `platform_fee` reports the router's fee rate and `floor(amount_out × fee_bps / 10000)` in the
 output token. It is informational: the user receives `amount_out` less that fee, and neither
@@ -276,9 +280,8 @@ orders or accounts (`open-source.H1`).
 12. Every route step names the hop's input mint as `fee_token` (`src/quote/router.rs:1136`), though
     pump.fun bonding sells charge in SOL; the label map lacks "Pumpup Bonding", which quotes return,
     and names OnChain Labs differently (`src/constants.rs:78-100`). R8 and R40 need these fixed.
-13. Owner to confirm: `minimum_out` floors the gross output, so the user can net up to the router fee
-    below it (R9, R10). Should the floor bind what the user receives instead? That needs a router
-    change (open-source/router-solana/swap-routing) and a new `minimum_out` formula.
+13. R9's net floor is not built at `flow-trades-solana@de3e09c`: `minimum_out` floors the gross
+    output, so the user can net up to the router fee below their slippage (R9, R10).
 14. README says the live suites simulate and never submit (`README.md:390`), but nine test files sign
     with `SIM_PRIVATE_KEY` and submit mainnet transactions (`tests/e2e_mainnet_swaps.rs:719`). Gate
     them or correct the README before anyone runs them with a funded key.
@@ -295,6 +298,8 @@ orders or accounts (`open-source.H1`).
 
 ## Decisions
 
+- **2026-11-02** — Owner: the floor bounds what the user receives after the router's fee on both
+  chains; the server adds the fee to the minimum it hands the gross-checking router. → R9
 - **2026-10-19** — R44 is satisfied by process-wide state behind public setters with documented
   defaults, and R47 by every venue with a live funded pool; both rulings came with the swap-core
   build (owner's delegate). → R47

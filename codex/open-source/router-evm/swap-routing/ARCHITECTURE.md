@@ -1,59 +1,61 @@
 # Open-source — Router EVM — Swap routing — Architecture
 
-How one swap passes through FlowRouterEvm: the caller's input comes in, the router drives one DEX
-family (or up to five generic hops), measures the output by balance difference, and pays the
-recipient, the treasury and any whitelisted referrer in the same transaction. The admin's only lever,
-the integrator whitelist, sits to the side. Behaviour is bound by SPEC.md; this file only draws it.
+How one swap passes through FlowRouterEvm: the caller's input comes in, the router runs a typed
+route of one to three hops, making every pool call itself, measures the output by balance
+difference, and pays the recipient, the treasury and any whitelisted referrer in the same
+transaction. The admin's levers, the integrator whitelist and the admin handover, sit to the side.
+Behaviour is bound by SPEC.md; this file only draws it.
 
 ## The picture
 
 ```text
  ┌──────────────────────────────┐                       ┌──────────────────────────────┐
- │ caller (wallet signing a     │                       │ admin                        │
- │ call built by an integrator) │                       │ add / remove integrator      │
+ │ caller (wallet signing a     │                       │ admin (multisig)             │
+ │ call built by an integrator) │                       │ whitelist · admin handover   │
  └──────────────┬───────────────┘                       └──────────────┬───────────────┘
-                │ (1) swap call, input by                              │ (8)
-                │     allowance or ETH value                           ▼
+                │ (1) swap(route), input by                            │ (8)
+                │     exact allowance or ETH value                     ▼
                 ▼                                       ┌──────────────────────────────┐
- ┌───────────────────────────────────────────────┐      │ integrator whitelist         │
- │ FlowRouterEvm (immutable, one per chain)      │      └──────────────┬───────────────┘
- │  reentrancy lock · input checks · wrap native │                     │
- │                                               │◄────────────────────┘
- │  swapV2 · swapV3 · swapV4 · swapCurve ·       │          (6) referrer check
- │  swapMulti (≤ 5 hops) · executeSwap           │
- │                                               │ (2)   ┌─────────────────────────────┐
- │  (2) pay or approve input                     ├──────►│ DEX: V2 pair, V3 pool,      │
- │                                               │ (3)   │ V4 PoolManager, Curve pool, │
- │  (3) call the DEX                             ├──────►│ generic target              │
- │                                               │       └──────────────┬──────────────┘
- │  (4) V3 callback / V4 unlock, from the        │                      │
- │      stashed pool only; output to the router  │◄─────────────────────┘
- │  (5) balance after − before = gross;          │          (4) output
- │      gross ≥ minAmountOut or revert           │
+ ┌───────────────────────────────────────────────┐      │ integrator whitelist, admin  │
+ │ FlowRouterEvm (immutable, one address per     │      └──────────────┬───────────────┘
+ │ version on every chain)                       │                     │
+ │  lock · deadline · route and pool checks ·    │◄────────────────────┘
+ │  pull exactly amountIn · wrap native          │          (6) referrer check
+ │                                               │
+ │  per hop, 1 to 3: V2 · Solidly · V3 · V4      │ (2)   ┌─────────────────────────────┐
+ │  (2) pay the hop input, never approve         ├──────►│ DEX: V2 pair, Solidly pool, │
+ │  (3) call the pool with a router-encoded call ├──────►│ V3-shape pool, PoolManager  │
+ │                                               │ (3)   │ (hookless V4 pools only)    │
+ │  (4) callback from the running hop's pool or  │       └──────────────┬──────────────┘
+ │      the PoolManager only, capped at the hop  │                      │
+ │      input; output measured by balance        │◄─────────────────────┘
+ │  (5) gross − fee ≥ minAmountOut or revert     │          (4) callback, output
  │  (6) fee = gross × feeBps; split if referrer  │
- └──────┬────────────────┬────────────────┬──────┘
-        │ (7) net        │ (7) fee share  │ (7) referral share
-        ▼                ▼                ▼
- ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
- │ recipient    │ │ treasury     │ │ referrer     │
- └──────────────┘ └──────────────┘ └──────────────┘
+ └────┬───────────┬───────────┬───────────┬──────┘
+      │ (7) net   │ (7) fee   │ (7) share │ (7) leftover input
+      ▼           ▼           ▼           ▼
+ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐
+ │recipient│ │treasury │ │referrer │ │ caller  │
+ └─────────┘ └─────────┘ └─────────┘ └─────────┘
 ```
 
 ## The flows
 
-1. The caller enters one swap entry point under the shared lock; the router checks inputs, pulls
-   the declared input from the caller only, and wraps a native input (R5–R12, R27).
-2. The input goes to the DEX: transferred to a V2 pair, held for a V3 or V4 callback, or approved
-   to a Curve pool or generic target (R8, R22, R23, R25, R26, R30).
-3. The router calls the DEX with the caller's parameters, forwarding no more ETH than the caller
-   sent; a revert reverts the swap (R22–R26, R31).
-4. A V3 callback or V4 unlock is accepted only from the pool or PoolManager stashed for this swap
-   and pays at most this swap's input (R23, R25, R29).
-5. Gross output is the router's balance difference in the output token, checked against the
-   caller's pre-fee floor (R14, R15, R20).
+1. The caller enters `swap` under the lock with a typed route; the router checks the deadline, the
+   route and each pool's tokens, pulls exactly the input from the caller and wraps a native input
+   (R6, R7, R35, R37, R38, R40–R42, R52).
+2. Each hop's input goes to its pool by transfer to a V2 or Solidly pair, or is held for a V3
+   callback or V4 settle; the router grants no allowance (R39, R44, R30).
+3. The router calls each pool with a call it encodes itself, forwarding no more ETH than the caller
+   sent, and refuses V4 pools with hooks (R36, R31, R51).
+4. A V3 callback or V4 unlock is honoured only from the running hop's pool or the PoolManager, once,
+   for at most the hop's input and its whole input; the output lands in the router and is measured
+   by balance difference (R14, R29, R39, R45, R47, R49, R50).
+5. Gross output less the fee is checked against the caller's floor (R16, R53).
 6. The fee is taken from the gross in the output token and split with the referrer when it is
    whitelisted; an unlisted referrer reverts (R16–R18).
 7. Net output, fee share and referral share leave the router in this transaction, as ETH for a
-   native output, and one `Swap` event records them (R13, R19, R21, R28).
-8. The admin adds or removes integrators, the only state that changes after deployment (R1, R3,
-   R4).
+   native output, any leftover input goes back to the caller, and one `Swap` event records them
+   (R19, R28, R46, R48, R52, R54).
+8. The admin adds or removes integrators and hands its role over in two steps, the only state that
+   changes after deployment (R4, R55, R56).

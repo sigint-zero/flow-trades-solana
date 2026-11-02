@@ -93,7 +93,7 @@ first-generation router unless `ROUTER_PROGRAM_ID` names another. Next, in order
 | 3 | Pool state that stays true: `last_seen` touched, Geyser placeholders replaced, tick arrays reloaded, mint facts read at discovery (`open-source/trades-solana/pool-state.R10`, `R11`, `R15`, `R20`) | a pool trading daily survives eight days; a Geyser-discovered pool quotes after a restart; a Token-2022 transfer-fee pair quotes net on its first hot quote |
 | 4 | Health and metrics that tell the truth (`open-source/trades-solana/quote-and-swap-api.R38`, `R39`) | `/health` leaves `ok` when the blockhash goes stale; stream, error and discovery counters move under load |
 | 5 | Stream fixes: relayer-paid swaps, the block's own slot, a stale-price bound (`open-source/trades-solana/swap-stream.R5`, `R8`, `R13`) | a fee-only relayer swap streams; slots match `getBlock` after a skipped slot; USD fields go null once the price passes its bound |
-| 6 | Default to the second-generation router once it is deployed (`open-source/router-solana/swap-routing` OQ 8) | a default build charges a Token-2022 transfer-fee output on chain |
+| 6 | Default to the second-generation router once it is deployed (`open-source/router-solana/swap-routing` OQ 7) | a default build charges a Token-2022 transfer-fee output on chain |
 | 7 | Split the crate into a swap-core library and the server on it, with the route builder public and golden builds (`open-source/trades-solana/quote-and-swap-api` R42–R48): built, v0.5.0 | Met: the server builds on `flow-trades-core` with every unit test green and its 33 golden `/swap` builds byte-identical before and after |
 
 ## Open questions

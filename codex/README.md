@@ -13,33 +13,34 @@ spec folder has a `SPEC.md` and, where it is worth drawing, an `ARCHITECTURE.md`
 
 Flow is DEX trading on Solana and EVM chains: it watches every swap on chain, prices tokens, and
 buys and sells for users on triggers they set. It ships as two products that share a purpose, the
-on-chain routers where they are wired and one Solana swap core library, but no running service.
+on-chain routers and one swap core library per chain family, but no running service.
 
 ```text
  ┌──────────────────────────────────────── chains ─────────────────────────────────────────┐
  │  Solana: DEX programs · router-solana            EVM: DEX pools · router-evm            │
  └────┬──────────────▲───────────────────────────────┬──────────────▲──────────────────────┘
       │ (1) blocks,  │ (2) signed swaps              │ (5) blocks,  │ (6) unsigned swaps,
-      │     shreds   │                               │     logs     │     signed by the user
+      │     shreds   │     through the router        │     logs     │     signed by the user
  ┌────▼──────────────┴──────────────────────┐   ┌────▼──────────────┴──────────────────────┐
  │ managed — Flow runs it, holds the keys   │   │ open-source — an integrator runs it      │
  │                                          │   │                                          │
  │  data-plane ──(3) RPC, streams──┐        │   │  trades-solana ──► router-solana         │
  │                                 ▼        │   │  trades-evm    ──► router-evm            │
- │  sol-daemon     evm-daemon (simulate)    │   │     ▲                                    │
+ │  sol-daemon    evm-daemon per chain      │   │     ▲                                    │
  │     ▲   both use trading-core            │   │     │ (7) /quote, /swap, /swap-stream    │
- │     │ (4) web API, Telegram              │   │     │                                    │
- │  web-app, Telegram ◄── users             │   │  integrators' apps and bots              │
+ │     │ (4) gateway: one API, one identity │   │     │                                    │
+ │  web-app, telegram-bot ◄── users         │   │  integrators' apps and bots              │
  └──────────────────────────────────────────┘   └──────────────────────────────────────────┘
 ```
 
 1. The managed daemons follow each chain on Flow's RPC, or on Flow's own data plane.
-2. The Solana daemon signs and submits swaps from users' custodial wallets.
+2. The Solana daemon and each EVM chain's daemon sign and submit swaps from users' custodial
+   wallets, through their chain's Flow router.
 3. The data plane rebuilds Solana blocks from shreds and serves them to Flow's consumers.
-4. Users drive the Solana daemon from the web app or the Telegram bot.
+4. Users drive both daemons from the web app or the one Telegram bot, through the gateway.
 5. The open-source servers follow each chain on the integrator's own RPC.
-6. They return unsigned swaps for the integrator's user to sign: Solana swaps always pass through
-   router-solana, EVM swaps through router-evm only when the request asks for it.
+6. They return unsigned swaps for the integrator's user to sign; every swap passes through its
+   chain's Flow router, router-solana or router-evm.
 7. Integrators call the quote, swap and swap-stream interfaces.
 
 ## Navigation
@@ -47,22 +48,25 @@ on-chain routers where they are wired and one Solana swap core library, but no r
 | Product | What it is | Start here |
 |-|-|-|
 | [HIGH-LEVEL-SPEC.md](HIGH-LEVEL-SPEC.md) | What binds both products | Before writing or changing any spec |
-| [managed](managed/) | The custodial service. Flow runs the daemons, holds each user's keys, and trades for users who drive it from a web app or a Telegram bot | [managed/README.md](managed/README.md) |
-| [open-source](open-source/) | Self-hosted swap APIs and swap streamers. An integrator runs one binary against their own RPC, gets quotes and unsigned transactions, and signs them themselves; a Flow router takes the protocol fee on every Solana swap and on EVM swaps that ask for it | [open-source/README.md](open-source/README.md) |
+| [managed](managed/) | The custodial service. Flow runs the daemons, holds each user's keys, and trades for users who drive it from a web app or a Telegram bot through one gateway | [managed/README.md](managed/README.md) |
+| [open-source](open-source/) | Self-hosted swap APIs and swap streamers. An integrator runs one binary against their own RPC, gets quotes and unsigned transactions, and signs them themselves; a Flow router takes the protocol fee on every swap | [open-source/README.md](open-source/README.md) |
 
 ## Components
 
 | Product | Component | What it is | Code |
 |-|-|-|-|
-| managed | [trading-core](managed/trading-core/) | Order types, statuses and trigger evaluation shared by both daemons | `trueoriginlabs/flow-backend-v2-solana` (`shared/trading-core`) |
-| managed | [sol-daemon](managed/sol-daemon/) | The Solana daemon: ingestion, web API, Telegram bot, order monitors and execution in one process | `trueoriginlabs/flow-backend-v2-solana` (`sol/`) |
-| managed | [evm-daemon](managed/evm-daemon/) | The EVM daemon: ingestion and a simulated order lifecycle, one chain per process | `trueoriginlabs/flow-backend-v2-solana` (`evm/`) |
+| managed | [trading-core](managed/trading-core/) | The one copy of the order model and order math both daemons call: types, transitions, validation, triggers, exits, positions, risk limits, gate and floor | `trueoriginlabs/flow-backend-v2-solana` (`shared/trading-core`) |
+| managed | [gateway](managed/gateway/) | The one public HTTP and websocket surface (flow-api) and the one identity, in front of every chain daemon | `trueoriginlabs/flow-backend-v2-solana` (`api/`, `shared/api-core`, `shared/storage-core`) |
+| managed | [sol-daemon](managed/sol-daemon/) | The Solana daemon: ingestion, the chain API, order monitors and execution in one process | `trueoriginlabs/flow-backend-v2-solana` (`sol/`) |
+| managed | [evm-daemon](managed/evm-daemon/) | The EVM daemon, one chain per process: ingestion, market data, the order lifecycle and swap execution behind its gate | `trueoriginlabs/flow-backend-v2-solana` (`evm/`) |
+| managed | [telegram-bot](managed/telegram-bot/) | The one Telegram bot for every chain (flow-tg), a client of the gateway | `trueoriginlabs/flow-backend-v2-solana` (`tg/`) |
 | managed | [web-app](managed/web-app/) | The trading web app users drive the Solana daemon through | `trueoriginlabs/flow-trading-fe-v2` |
 | managed | [data-plane](managed/data-plane/) | A non-voting Solana node that rebuilds and verifies blocks from Turbine and serves RPC, websocket and gRPC streams | `trueoriginlabs/solana-lite-client` |
+| managed | [observability](managed/observability/) | How every managed process is measured and held to latency, CPU and memory budgets, at run time and before merge | `trueoriginlabs/flow-backend-v2-solana` (`shared/obs-core`, `perf/`) |
 | open-source | [trades-solana](open-source/trades-solana/) | Solana swap API and swap streamer | `sigint-zero/flow-trades-solana` |
-| open-source | [router-solana](open-source/router-solana/) | The on-chain Solana router program every open-source swap passes through | `sigint-zero/flow-router-solana` |
-| open-source | [trades-evm](open-source/trades-evm/) | EVM swap API and swap streamer | `trueoriginlabs/flow-trades-evm` |
-| open-source | [router-evm](open-source/router-evm/) | The EVM router contract | `trueoriginlabs/flow-router-evm` |
+| open-source | [router-solana](open-source/router-solana/) | The on-chain Solana router program every Solana swap passes through | `sigint-zero/flow-router-solana` |
+| open-source | [trades-evm](open-source/trades-evm/) | EVM swap core library, swap API and swap streamer | `trueoriginlabs/flow-trades-evm` |
+| open-source | [router-evm](open-source/router-evm/) | The EVM router contract every EVM swap passes through | `trueoriginlabs/flow-router-evm` |
 | open-source | docs-site | Public landing page and docs for trades-solana; describes, never defines, behaviour | `sigint-zero/flow-trades.github.io` |
 
 ## Repository layout

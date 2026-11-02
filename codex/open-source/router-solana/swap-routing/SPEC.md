@@ -151,33 +151,32 @@ CPI's error passes through unchanged.
    (`src/processor.rs:128`, `:208`), which fails on an address already holding lamports, so anyone
    can brick a new deployment's init, or block one wallet's whitelisting, for the rent-exempt
    minimum. Allocate-assign-fund creation makes R5 true.
-3. Owner to confirm that the minimum binds the gross output before the fee (R13), so the user can
-   keep less than `min_amount_out` (R21; `src/processor.rs:427`). A post-fee check changes R13, R21
-   and the minimum the swap server builds (open-source/trades-solana/quote-and-swap-api); the EVM
-   router makes the same choice (open-source/router-evm/swap-routing).
-4. Fee overflow charges nothing (`src/processor.rs:466-469`) and referral-share overflow pays the
+3. Fee overflow charges nothing (`src/processor.rs:466-469`) and referral-share overflow pays the
    protocol everything (`:475`); with 50 bps only outputs above about 3.7 × 10^17 atomic units
    reach it. 128-bit arithmetic makes R18 true.
-5. Is a 100% fee (`src/processor.rs:80`) allowed on purpose? A lower compiled cap changes R3.
-6. Any output account not owned by Token-2022 is taken as SPL Token's (`src/processor.rs:541-543`),
+4. Is a 100% fee (`src/processor.rs:80`) allowed on purpose? A lower compiled cap changes R3.
+5. Any output account not owned by Token-2022 is taken as SPL Token's (`src/processor.rs:541-543`),
    so with SPL Token named, an account owned by another program passes, and on a zero-fee
    deployment nothing later rejects it. Comparing the owner exactly makes R15 true.
-7. Should the router enforce `amount_in` and intermediate balance changes, bind the hops to the
+6. Should the router enforce `amount_in` and intermediate balance changes, bind the hops to the
    output account, or whitelist hop programs (`src/processor.rs:336`, `:410`)? Any of them narrows
    R14; today a self-built client chooses what it is charged.
-8. No second-generation program id is published in any repository or the docs, and nobody records
+7. No second-generation program id is published in any repository or the docs, and nobody records
    whether it is deployed, initialised or who holds its admin. The first-generation and staging
    sources are absent; a swap-server test sends the dropped `update_config` (discriminator 3) to the
    staging deployment (`flow-trades-solana/tests/update_config_zero_fee.rs:43`). Where is that source?
-9. Whoever holds a second-generation upgrade authority can ship code that moves any token account a
+8. Whoever holds a second-generation upgrade authority can ship code that moves any token account a
    later swap passes, under the payer's signature (R12); R6 names only "a deployer or cold key". A
    rule on who holds it (multisig, timelock) would tighten R6.
-10. The landing page says the first-generation router was "audited by SigIntZero" (`index.html:373`),
-    the publishing org, with no report; no test covers init front-running, PDA pre-funding,
-    integrator removal, multi-hop or overflow. A report or such tests would show what the code meets.
+9. The landing page says the first-generation router was "audited by SigIntZero" (`index.html:373`),
+   the publishing org, with no report; no test covers init front-running, PDA pre-funding,
+   integrator removal, multi-hop or overflow. A report or such tests would show what the code meets.
 
 ## Decisions
 
+- **2026-11-02** — Owner: the floor bounds what the user receives after the router's fee on both
+  chains; this deployed router keeps its gross check, and each product adds the fee to the minimum
+  it hands it (open-source/trades-solana/quote-and-swap-api.R9). → R13
 - **2026-09-20** — The config has no update instruction (discriminator 3 retired for
   immutability); changing the fee means an upgrade or a new deployment. → R2
 - **2026-09-20** — The program stays upgradeable and is never finalised; a retired deployment is

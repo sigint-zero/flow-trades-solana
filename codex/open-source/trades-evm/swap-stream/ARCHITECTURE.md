@@ -24,10 +24,10 @@ this file only draws it.
  │ Curve, Balancer V2           │   (2)    └──────────────────────────────┘     │
  └──────────────┬───────────────┘                                               │
                 │ (4)            ┌──────────────────────────────┐               │
-                │◄───────────────│ log decoder (logs mode)      │◄── (3)        │
+                │◄───────────────│ core decoders (logs mode)    │◄── (3)        │
                 ▼                └──────────────────────────────┘               │
  ┌──────────────────────────────────────────────────────────────┐               │
- │ decimals (seeded, fetched once) · native and USD pricing     │◄──────────────┘
+ │ decimals (chain table, else read) · native and USD pricing   │◄──────────────┘
  └──────────────┬───────────────────────────────────────────────┘
                 │ (6) broadcast buffer, 8,192 by default
                 ▼
@@ -44,10 +44,10 @@ this file only draws it.
    (R3, R4).
 3. In `logs` mode V2 and V3 swap events arrive over websocket instead, and an unseen pool's tokens
    are read first (R5).
-4. The walker or decoder turns each swap call or event into a swap with its pool, user and amounts
-   (R6, R7).
-5. Amounts are scaled by real token decimals and valued in native and US dollars where a
-   stablecoin or wrapped-native side allows (R8–R10).
+4. The walker, or in `logs` mode the core's decoders, turns each swap call or event into a swap
+   with its pool, user, amounts and venue label (R6, R7, R16).
+5. Amounts are scaled by real token decimals, from the core's chain table or read on chain, and
+   valued in native and US dollars where a stablecoin or wrapped-native side allows (R8–R10).
 6. Swaps enter a bounded broadcast that never back-pressures the follower (R13).
 7. Each subscriber gets the swaps its filter matches, a `lagged` count when it falls behind, and
    pings (R11–R14).
