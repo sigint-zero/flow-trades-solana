@@ -3,6 +3,7 @@
     "AronTurner"
   ],
   "base": "harness",
+  "inputs": [".env.example", "Cargo.lock", "Cargo.toml", "benches", "config.toml", "crates", "examples", "src", "tests"],
   "checkTimeoutMinutes": 30,
   "deadlineMinutes": 45,
   "maxFailedStops": 5,
